@@ -138,7 +138,7 @@ function applyLang(root){
     if(skip(p))continue;
     var key=n.nodeValue.trim(),e=EN[key];
     if(e){n.nodeValue=n.nodeValue.replace(key,e);continue}
-    var PH=[['منذ ',''],[' د','d'],[' س','h'],['مشاركة','Share'],['متابع ','follower ']];
+    var PH=[['مشاركة','Share'],['متابع ','follower ']];
     for(var z=0;z<PH.length;z++){if(n.nodeValue.indexOf(PH[z][0])>=0)n.nodeValue=n.nodeValue.split(PH[z][0]).join(PH[z][1])}
   }
   if(en&&root.querySelectorAll)root.querySelectorAll('[placeholder],[title]').forEach(function(el){
