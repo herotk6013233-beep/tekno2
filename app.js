@@ -239,8 +239,9 @@ async function people(){const uq=new URLSearchParams(location.search).get('q');i
   found=ps;res.innerHTML=html||'<div class="card center mut">مفيش نتايج</div>';
   res.onclick=guard(async e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
    const card=b.closest('.card[data-id]'),p=card&&found.find(x=>x.id==card.dataset.id),a=b.dataset.a;
-   if(a=='user'){uview=b.dataset.u||(card&&card.dataset.id);return shell()}
-   if(a=='f'){await DB.follow(me,us.find(u=>u.id==b.closest('.card').dataset.id||u.id==card.dataset.id));return load()}
+   const urow=b.closest('[data-id]');const uid2=b.dataset.u||(urow&&urow.dataset.id)||(card&&card.dataset.id)
+   if(a=='user'){uview=uid2;return shell()}
+   if(a=='f'){const uu=us.find(u=>u.id===uid2);if(uu){await DB.follow(me,uu)}return load()}
    if(!p)return;
    if(a=='like'){await DB.like(me,p);return load()}
    if(a=='cm'){const w=card.querySelector('.cmw');w.style.display=w.style.display=='none'?'block':'none';return}
