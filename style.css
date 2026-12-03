@@ -140,3 +140,5 @@ html[data-theme=light] .offbar{background:#c2410c}
 .emojiPop button:hover{background:rgba(0,0,0,.07)}
 .mrrow{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
 .mrrow span{background:rgba(255,255,255,.12);border-radius:10px;padding:1px 6px;font-size:13px}
+.qrep{border-right:3px solid rgba(255,255,255,.45);background:rgba(0,0,0,.18);border-radius:8px;padding:4px 8px;margin-bottom:4px;font-size:13px;opacity:.9}
+.repbar{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:0 10px 6px;background:rgba(255,255,255,.08);border-radius:10px;font-size:13px}
