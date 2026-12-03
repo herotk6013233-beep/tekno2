@@ -23,6 +23,19 @@ const DB=LIVE?{
  async edit(p,body){await sb.from('posts').update({body,edited:true}).eq('id',p.id)},
  async del(p){await sb.from('posts').delete().eq('id',p.id)},
  async like(me,p){if(p.likes.includes(me.id))await sb.from('likes').delete().match({post_id:p.id,user_id:me.id});else{await sb.from('likes').upsert({post_id:p.id,user_id:me.id},{ignoreDuplicates:true});if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:'like',post_id:p.id})}},
+ async view(me,postId){if(!me||!postId||me.id===undefined)return;try{await sb.from('post_views').upsert({post_id:postId,user_id:me.id},{ignoreDuplicates:true})}catch(e){}},
+ async stats(me,uid){const id=uid||me.id;const q=(t,c,v)=>sb.from(t).select('*',{count:'exact',head:true}).eq(c,v);
+  const[po,fo,fw]=await Promise.all([q('posts','user_id',id),q('follows','followee',id),q('follows','follower',id)]);
+  const{data:pl}=await sb.from('posts').select('id,body,created_at').eq('user_id',id).order('created_at',{ascending:false}).limit(200);
+  const rows=pl||[],ids=rows.map(p=>p.id);let lk=[],cm=[],vw=[];
+  if(ids.length){const[a,b,c]=await Promise.all([sb.from('likes').select('post_id,created_at').in('post_id',ids),sb.from('comments').select('post_id,created_at').in('post_id',ids),sb.from('post_views').select('post_id,created_at').in('post_id',ids)]);lk=a.data||[];cm=b.data||[];vw=c.data||[]}
+  const per={};rows.forEach(r=>per[r.id]={likes:0,comments:0,views:0});
+  lk.forEach(x=>{if(per[x.post_id])per[x.post_id].likes++});cm.forEach(x=>{if(per[x.post_id])per[x.post_id].comments++});vw.forEach(x=>{if(per[x.post_id])per[x.post_id].views++});
+  const top=rows.map(r=>({id:r.id,body:(r.body||'').slice(0,70),...per[r.id]})).sort((a,b)=>b.views-a.views).slice(0,5);
+  const days=[];for(let i=13;i>=0;i--)days.push({d:new Date(Date.now()-i*864e5).toISOString().slice(0,10),v:0,l:0,c:0});
+  const bk=(arr,k)=>arr.forEach(x=>{const dd=String(x.created_at||'').slice(0,10);const e=days.find(y=>y.d===dd);if(e)e[k]++});
+  bk(vw,'v');bk(lk,'l');bk(cm,'c');
+  return{posts:po.count||0,followers:fo.count||0,following:fw.count||0,likes:lk.length,comments:cm.length,views:vw.length,top,days}},
  async react(me,p,kind){const mine=(p.reacts||[]).find(r=>r.u===me.id);if(mine&&mine.k===kind){await sb.from('likes').delete().match({post_id:p.id,user_id:me.id});return}const{error}=await sb.from('likes').upsert({post_id:p.id,user_id:me.id,kind},{onConflict:'post_id,user_id'});if(error)throw Error('تعذر حفظ التفاعل');if(p.user_id!==me.id&&!mine)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:'like',post_id:p.id})},
  async comment(me,p,t,parent){const{error}=await sb.from('comments').insert({post_id:p.id,user_id:me.id,body:t,parent_id:parent||null});if(error)throw Error('التعليقات مقفولة أو حصل خطأ');if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:parent?'reply':'comment',post_id:p.id})},
  async delComment(c){await sb.from('comments').delete().eq('id',c.id)},
@@ -156,6 +169,9 @@ const DB=LIVE?{
  async del(p){L.set('posts',L.get('posts',[]).filter(x=>x.id!==p.id))},
  async _n(to,a,kind){if(to===a.id)return;const pr=L.get('nprefs',null);if(pr){if((kind=='like'||kind=='vlike')&&pr.likes===false)return;if((kind=='comment'||kind=='reply'||kind=='vcomment')&&pr.comments===false)return;if((kind=='follow'||kind=='follow_req'||kind=='follow_accept')&&pr.follows===false)return;if(kind=='mention'&&pr.mentions===false)return;}const n=L.get('notifs',[]);n.push({to,kind,u:a.username,seen:false,at:now()});L.set('notifs',n)},
  async like(me,p){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const i=q.likes.indexOf(me.id);if(i>=0)q.likes.splice(i,1);else{q.likes.push(me.id);await this._n(q.user_id,me,'like')}L.set('posts',ps)},
+ async view(me,postId){const ps=L.get('posts',[]);const q=ps.find(x=>x.id===postId);if(!q)return;q.views=(q.views||0)+1;L.set('posts',ps)},
+ async stats(me,uid){const id=uid||me.id;const rows=L.get('posts',[]).filter(p=>p.user_id===id);const days=[];for(let i=13;i>=0;i--)days.push({d:new Date(Date.now()-i*864e5).toISOString().slice(0,10),v:0,l:0,c:0});
+  return{posts:rows.length,followers:L.get('follows',[]).filter(x=>x[1]===id).length,following:L.get('follows',[]).filter(x=>x[0]===id).length,likes:rows.reduce((a,p)=>a+(p.likes||[]).length,0),comments:rows.reduce((a,p)=>a+(p.comments||[]).length,0),views:rows.reduce((a,p)=>a+(p.views||0),0),top:rows.slice(-5).map(p=>({id:p.id,body:(p.body||'').slice(0,70),likes:(p.likes||[]).length,comments:(p.comments||[]).length,views:p.views||0})),days}},
  async react(me,p,kind){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);if(!q)return;q.reacts=q.reacts||{};if(q.reacts[me.id]===kind){delete q.reacts[me.id];q.likes=q.likes.filter(x=>x!==me.id)}else{if(!q.likes.includes(me.id))q.likes.push(me.id);q.reacts[me.id]=kind;if(q.user_id!==me.id)await this._n(q.user_id,me,'like')}L.set('posts',ps)},
  async comment(me,p,t,parent){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const o=L.get('users',[]).find(u=>u.id===q.user_id);if(o&&o.allow_comments===false)throw Error('التعليقات مقفولة');q.comments.push({id:Date.now(),parent:parent||null,uid:me.id,u:me.username,t});L.set('posts',ps);await this._n(q.user_id,me,parent?'reply':'comment')},
  async delComment(c){const ps=L.get('posts',[]);ps.forEach(p=>p.comments=p.comments.filter(x=>x.id!==c.id&&x.parent!==c.id));L.set('posts',ps)},
