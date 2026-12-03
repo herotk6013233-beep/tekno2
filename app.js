@@ -560,14 +560,17 @@ async function groupView(id){
  let g;try{g=await DB.group(me,id)}catch(e){m.innerHTML='<div class="card center mut">المجموعة مش موجودة</div>';return}
  m.innerHTML=`<div class="card"><div class="row">${g.avatar?`<img class="av" src="${esc(g.avatar)}" style="object-fit:cover">`:av(g.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')} · بيديرها ${esc(g.owner_name||'')}</div></div>
  ${g.isOwner?`<button class="btn ghost sm" id="gdel">حذف</button>`:`<button class="btn sm" id="gj">${g.joined?'خروج من المجموعة':'انضمام'}</button>`}</div>
- <div class="stats" style="margin-top:10px"><div><b>${g.members||0}</b>عضو</div></div>
+ <div class="stats" style="margin-top:10px"><div id="gmem" style="cursor:pointer"><b>${g.members||0}</b>عضو</div></div>
  ${g.about?`<div class="post-txt" style="margin-top:8px">${esc(g.about)}</div>`:''}
- <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="gback">→ كل المجموعات</button>${g.isOwner?`<button class="btn ghost sm" id="gavb">📷 الصورة</button>`:''}</div><p id="guper" class="mut small" style="color:var(--red)"></p></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="gback">→ كل المجموعات</button>${g.isOwner?`<button class="btn ghost sm" id="gedit">✏️ تعديل</button><button class="btn ghost sm" id="gadd">➕ إضافة عضو</button><button class="btn ghost sm" id="gavb">📷 الصورة</button>`:''}</div><p id="guper" class="mut small" style="color:var(--red)"></p></div>
  ${g.joined||g.isOwner?`<div class="card"><textarea id="gtx" maxlength="2000" placeholder="اكتب في المجموعة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="gpub">نشر</button></div><p id="gper" style="color:var(--red)"></p></div>`:`<div class="card center mut small">انضم للمجموعة عشان تنشر فيها</div>`}
  <div id="gposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#gback').onclick=()=>{location.hash='groups';groupsPage()};
  if($('#gj'))$('#gj').onclick=async()=>{const b=$('#gj');b.disabled=true;await DB.groupJoin(me,g);groupView(id)};
  if($('#gdel'))$('#gdel').onclick=async()=>{if(!confirm('حذف المجموعة وكل منشوراتها؟'))return;await DB.delGroup(id);toast('تم حذف المجموعة');location.hash='groups';groupsPage()};
+ if($('#gmem'))$('#gmem').onclick=()=>groupMembersSheet(g);
+ if($('#gedit'))$('#gedit').onclick=()=>groupEditSheet(g);
+ if($('#gadd'))$('#gadd').onclick=()=>groupAddSheet(g);
  if($('#gavb'))$('#gavb').onclick=async()=>{const f=await pickImage();if(!f)return;($('#guper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){($('#guper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
  if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;($('#gper')||{}).textContent='';
   try{await DB.addGroupPost(me,id,$('#gtx').value);groupView(id)}
@@ -576,5 +579,45 @@ async function groupView(id){
   box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(x.username)}</div><div class="mut small">${ago(x.at)}</div></div>${(x.username===(me.username||''))||g.isOwner?`<button class="btn ghost sm" data-dgp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات في المجموعة لسه</div>';
   box.querySelectorAll('[data-dgp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delGroupPost(+bt.dataset.dgp);groupView(id)});
  }catch(e){$('#gposts').innerHTML='<div class="card center mut">تعذر تحميل المنشورات</div>'}
+}
+
+async function groupMembersSheet(g){
+ const wrap=document.createElement('div');wrap.className='sheetPop';
+ wrap.innerHTML=`<div class="row"><div class="name">أعضاء المجموعة</div><div class="sp"></div><button class="btn ghost sm" id="gmc">✕</button></div><div id="gml" class="mut small" style="margin-top:8px">جاري التحميل...</div>`;
+ document.body.append(wrap);
+ wrap.querySelector('#gmc').onclick=()=>wrap.remove();
+ try{const ms=await DB.groupMembers(g.id);const box=wrap.querySelector('#gml');
+  box.innerHTML=ms.length?ms.map(u=>`<div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)">${av(u.username,u.avatar)}<div class="sp"><div class="name">${esc(u.username||'عضو')}</div>${u.role==='owner'?'<div class="mut small">المالك</div>':''}</div>${g.isOwner&&u.role!=='owner'?`<button class="btn ghost sm" data-grm="${u.id}">إزالة</button>`:''}</div>`).join(''):'<div class="mut small">مفيش أعضاء</div>';
+  box.querySelectorAll('[data-grm]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.removeGroupMember(g.id,bt.dataset.grm);wrap.remove();toast('تم إزالة العضو');groupView(g.id)});
+ }catch(e){wrap.querySelector('#gml').textContent='تعذر تحميل الأعضاء'}
+}
+async function groupEditSheet(g){
+ const wrap=document.createElement('div');wrap.className='sheetPop';
+ wrap.innerHTML=`<div class="row"><div class="name">تعديل المجموعة</div><div class="sp"></div><button class="btn ghost sm" id="gec">✕</button></div>
+ <input id="gen" maxlength="60" placeholder="اسم المجموعة" value="${esc(g.name||'')}" style="margin-top:8px;width:100%">
+ <input id="gek" maxlength="30" placeholder="التصنيف" value="${esc(g.category||'')}" style="margin-top:8px;width:100%">
+ <textarea id="gea" maxlength="300" placeholder="عن إيه المجموعة؟" style="margin-top:8px;width:100%">${esc(g.about||'')}</textarea>
+ <button class="btn" id="ges" style="margin-top:10px;width:100%">حفظ</button><p id="geer" style="color:var(--red);margin-top:6px"></p>`;
+ document.body.append(wrap);
+ wrap.querySelector('#gec').onclick=()=>wrap.remove();
+ wrap.querySelector('#ges').onclick=async()=>{const b=wrap.querySelector('#ges');b.disabled=true;const nm=wrap.querySelector('#gen').value.trim();if(nm.length<3){wrap.querySelector('#geer').textContent='اسم المجموعة لازم 3 حروف على الأقل';b.disabled=false;return}
+  try{await DB.updateGroup(g.id,{name:nm.slice(0,60),category:wrap.querySelector('#gek').value.trim().slice(0,30),about:wrap.querySelector('#gea').value.trim().slice(0,300)});wrap.remove();toast('تم حفظ التغييرات');groupView(g.id)}
+  catch(e){wrap.querySelector('#geer').textContent=e.message||'تعذر الحفظ';b.disabled=false}};
+}
+async function groupAddSheet(g){
+ const wrap=document.createElement('div');wrap.className='sheetPop';
+ wrap.innerHTML=`<div class="row"><div class="name">إضافة عضو</div><div class="sp"></div><button class="btn ghost sm" id="gac">✕</button></div>
+ <div class="row" style="margin-top:8px"><input id="gaq" placeholder="ابحث باسم المستخدم" style="flex:1"><button class="btn sm" id="gas">بحث</button></div><div id="gal" class="mut small" style="margin-top:8px"></div>`;
+ document.body.append(wrap);
+ wrap.querySelector('#gac').onclick=()=>wrap.remove();
+ const run=async()=>{const q=wrap.querySelector('#gaq').value.trim();const box=wrap.querySelector('#gal');
+  if(q.length<2){box.textContent='اكتب حرفين على الأقل';return}
+  box.textContent='جاري البحث...';
+  try{const us=(await DB.users(me,q))||[];const cur=await DB.groupMembers(g.id);const ids=cur.map(x=>x.id);
+   box.innerHTML=us.length?us.slice(0,10).map(u=>`<div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)">${av(u.username,u.avatar)}<div class="sp"><div class="name">${esc(u.username||'')}</div></div>${ids.includes(u.id)?'<span class="mut small">عضو بالفعل</span>':`<button class="btn sm" data-ga="${u.id}">إضافة</button>`}</div>`).join(''):'<div class="mut small">مفيش نتايج</div>';
+   box.querySelectorAll('[data-ga]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.addGroupMember(g.id,bt.dataset.ga);toast('تمت الإضافة');wrap.remove();groupView(g.id)});
+  }catch(e){box.textContent='تعذر البحث'}};
+ wrap.querySelector('#gas').onclick=run;
+ wrap.querySelector('#gaq').onkeydown=e=>{if(e.key==='Enter')run()};
 }
 boot();
