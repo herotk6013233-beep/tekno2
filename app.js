@@ -210,7 +210,7 @@ async function pickVideo(f){const d=await vidMeta(f);if(!isFinite(d)||d<=0)throw
 function compose(){let img=null,vid=null,vdur=0,vthumb=null;$('#main').innerHTML=`<div class="card"><textarea id="t" maxlength="2000" placeholder="اكتب وصف الفيديو أو المنشور..."></textarea><div id="pv"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><label class="btn ghost sm">📷 صورة<input id="f" type="file" accept="image/*" hidden></label><label class="btn ghost sm">🎬 فيديو (دقيقة كحد أقصى)<input id="fv" type="file" accept="video/*" hidden></label><div class="sp"></div><button class="btn" id="pub">نشر</button></div><p id="er" style="color:var(--red);margin-top:8px"></p><p class="small">ممنوع المحتوى الإباحي والمسيء. أقصى حجم للفيديو 25 ميجا.</p></div>`;
  $('#f').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;vid=null;vdur=0;img=await DB.upload(me,f);$('#pv').innerHTML=`<img class="post-img" src="${img}">`});
  $('#fv').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;toast('بنتأكد من الفيديو...');vdur=await pickVideo(f);toast('جاري رفع الفيديو...');vid=await DB.uploadVideo(me,f,vdur);img=null;vthumb=await vidThumb(f,vdur).then(b=>DB.upload(me,new File([b],'thumb.jpg',{type:'image/jpeg'}))).catch(()=>null);$('#pv').innerHTML=`<video src="${esc(vid)}" controls playsinline style="width:100%;border-radius:14px;display:block"></video><div class="mut small" style="margin-top:6px">المدة: ${vdur} ثانية</div>`});
- $('#pub').onclick=guard(async()=>{const t=$('#t').value.trim();if(!t&&!img&&!vid)return;if(BAD.test(t))return $('#er').textContent='النص مخالف لقواعد التطبيق';if(vid){if(t.length>300)return $('#er').textContent='وصف الفيديو 300 حرف كحد أقصى';await DB.addVideo(me,vid,t,vdur,vthumb);toast('تم نشر الفيديو ✅');tab='videos';return shell()}await DB.post(me,t,img);DB.mentions(me,t).catch(()=>{});tab='home';shell()})}
+ $('#pub').onclick=guard(async()=>{const t=$('#t').value.trim();if(!t&&!img&&!vid)return;if(BAD.test(t))return ($('#er')||{}).textContent='النص مخالف لقواعد التطبيق';if(vid){if(t.length>300)return ($('#er')||{}).textContent='وصف الفيديو 300 حرف كحد أقصى';await DB.addVideo(me,vid,t,vdur,vthumb);toast('تم نشر الفيديو ✅');tab='videos';return shell()}await DB.post(me,t,img);DB.mentions(me,t).catch(()=>{});tab='home';shell()})}
 async function videosPage(){const vs=await DB.videos(me);const m=$('#main');
  m.innerHTML=`<div class="reels"><button class="btn" id="vadd" style="width:100%">＋ فيديو جديد (دقيقة كحد أقصى)</button>${vs.length?vs.map(v=>`<div class="reel" data-v="${v.id}"><video class="reelVid" src="${esc(v.video)}${v.thumb?'':'#t=0.2'}" poster="${esc(v.thumb||'')}" controls playsinline preload="metadata"></video>
   <div class="reelInfo"><div class="row" data-a="u" data-u="${v.user_id}" style="cursor:pointer">${av(v.username,v.avatar)}<div class="sp"><div class="name">${esc(v.username)}</div><div class="mut">${ago(v.at)} · ${v.duration} ثانية</div></div></div>
@@ -373,9 +373,9 @@ async function pagesPage(q){
  $('#gtab').onclick=()=>groupsPage();
  $('#ps').onclick=()=>pagesPage($('#pq2').value.trim());
  $('#pq2').onkeydown=e=>{if(e.key=='Enter')$('#ps').click()};
- $('#pcr').onclick=async()=>{const b=$('#pcr');b.disabled=true;$('#per').textContent='';
-  try{let avu=null;const f=$('#pav')&&$('#pav').files&&$('#pav').files[0];if(f){$('#per').textContent='جاري رفع الصورة...';avu=await DB.upload(me,f)}$('#per').textContent='';const p=await DB.createPage(me,$('#pn').value,$('#pc').value,$('#pb').value,avu);toast('تم إنشاء الصفحة');location.hash='page='+p.id;pageView(p.id)}
-  catch(e){$('#per').textContent=e.message||'تعذر إنشاء الصفحة';b.disabled=false}};
+ $('#pcr').onclick=async()=>{const b=$('#pcr');b.disabled=true;($('#per')||{}).textContent='';
+  try{let avu=null;const f=$('#pav')&&$('#pav').files&&$('#pav').files[0];if(f){($('#per')||{}).textContent='جاري رفع الصورة...';avu=await DB.upload(me,f)}($('#per')||{}).textContent='';const p=await DB.createPage(me,$('#pn').value,$('#pc').value,$('#pb').value,avu);toast('تم إنشاء الصفحة');location.hash='page='+p.id;pageView(p.id)}
+  catch(e){($('#per')||{}).textContent=e.message||'تعذر إنشاء الصفحة';b.disabled=false}};
  try{const ps=await DB.pages(me,pagesQ);const box=$('#plist');
   box.innerHTML=ps.length?ps.map(p=>`<div class="card" data-p="${p.id}" style="cursor:pointer"><div class="row">${p.avatar?`<img class="av" src="${esc(p.avatar)}" style="object-fit:cover">`:av(p.name,'')}<div class="sp"><div class="name">${esc(p.name)}</div><div class="mut small">${esc(p.category||'صفحة')}${p.following?' · بتتابعها':''}</div></div><button class="btn sm" data-pf="${p.id}">${p.following?'إلغاء المتابعة':'متابعة'}</button></div>${p.bio?`<div class="post-txt">${esc(p.bio)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش صفحات لسه — اعمل أول صفحة</div>';
   box.querySelectorAll('[data-p]').forEach(el2=>el2.onclick=e=>{if(e.target.dataset.pf)return;location.hash='page='+el2.dataset.p;pageView(+el2.dataset.p)});
@@ -396,13 +396,13 @@ async function pageView(id){
  $('#pback').onclick=()=>{location.hash='pages';pagesPage()};
  if($('#pf'))$('#pf').onclick=async()=>{const b=$('#pf');b.disabled=true;await DB.pageFollow(me,p);pageView(id)};
  if($('#pdel'))$('#pdel').onclick=async()=>{if(!confirm('حذف الصفحة وكل منشوراتها؟'))return;await DB.delPage(id);toast('تم حذف الصفحة');location.hash='pages';pagesPage()};
- if($('#pavi'))$('#pavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#puper').textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{avatar_url:u});toast('تم تحديث صورة الصفحة');pageView(id)}catch(er){$('#puper').textContent=er.message||'تعذر رفع الصورة'}};
- if($('#pcvi'))$('#pcvi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#puper').textContent='جاري رفع الغلاف...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{cover_url:u});toast('تم تحديث الغلاف');pageView(id)}catch(er){$('#puper').textContent=er.message||'تعذر رفع الغلاف'}};
+ if($('#pavi'))$('#pavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;($('#puper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{avatar_url:u});toast('تم تحديث صورة الصفحة');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
+ if($('#pcvi'))$('#pcvi').onchange=async e=>{const f=e.target.files[0];if(!f)return;($('#puper')||{}).textContent='جاري رفع الغلاف...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{cover_url:u});toast('تم تحديث الغلاف');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الغلاف'}};
  $('#pshare').onclick=async()=>{const url=location.origin+location.pathname+'#page='+id;
   try{if(navigator.share){await navigator.share({title:p.name,url:url})}else{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط')}}catch(e){}};
- if($('#ppub'))$('#ppub').onclick=async()=>{const b=$('#ppub');b.disabled=true;$('#pper').textContent='';
+ if($('#ppub'))$('#ppub').onclick=async()=>{const b=$('#ppub');b.disabled=true;($('#pper')||{}).textContent='';
   try{await DB.addPagePost(me,id,$('#ptx').value);pageView(id)}
-  catch(e){$('#pper').textContent=e.message||'تعذر النشر';b.disabled=false}};
+  catch(e){($('#pper')||{}).textContent=e.message||'تعذر النشر';b.disabled=false}};
  try{const ps=await DB.pagePosts(id);const box=$('#pposts');
   box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(p.name)}</div><div class="mut small">${ago(x.at)}</div></div>${p.isOwner?`<button class="btn ghost sm" data-dpp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}${x.image?`<img class="post-img" src="${esc(x.image)}">`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات على الصفحة لسه</div>';
   box.querySelectorAll('[data-dpp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delPagePost(+bt.dataset.dpp);pageView(id)});
@@ -420,9 +420,9 @@ async function groupsPage(q){
  $('#ptab').onclick=()=>pagesPage();
  $('#gs').onclick=()=>groupsPage($('#gq').value.trim());
  $('#gq').onkeydown=e=>{if(e.key=='Enter')$('#gs').click()};
- $('#gcr').onclick=async()=>{const b=$('#gcr');b.disabled=true;$('#ger').textContent='';
-  try{let avu=null;const f=$('#gav')&&$('#gav').files&&$('#gav').files[0];if(f){$('#ger').textContent='جاري رفع الصورة...';avu=await DB.upload(me,f)}$('#ger').textContent='';const g=await DB.createGroup(me,$('#gn').value,$('#ga').value,$('#gc').value,avu);toast('تم إنشاء المجموعة');location.hash='group='+g.id;groupView(g.id)}
-  catch(e){$('#ger').textContent=e.message||'تعذر إنشاء المجموعة';b.disabled=false}};
+ $('#gcr').onclick=async()=>{const b=$('#gcr');b.disabled=true;($('#ger')||{}).textContent='';
+  try{let avu=null;const f=$('#gav')&&$('#gav').files&&$('#gav').files[0];if(f){($('#ger')||{}).textContent='جاري رفع الصورة...';avu=await DB.upload(me,f)}($('#ger')||{}).textContent='';const g=await DB.createGroup(me,$('#gn').value,$('#ga').value,$('#gc').value,avu);toast('تم إنشاء المجموعة');location.hash='group='+g.id;groupView(g.id)}
+  catch(e){($('#ger')||{}).textContent=e.message||'تعذر إنشاء المجموعة';b.disabled=false}};
  try{const gs=await DB.groups(me,groupsQ);const box=$('#glist');
   box.innerHTML=gs.length?gs.map(g=>`<div class="card" data-g="${g.id}" style="cursor:pointer"><div class="row">${g.avatar?`<img class="av" src="${esc(g.avatar)}" style="object-fit:cover">`:av(g.name,'')}<div class="sp"><div class="name">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')}${g.joined?' · عضو':''}</div></div><button class="btn sm" data-gj="${g.id}">${g.joined?'خروج':'انضمام'}</button></div>${g.about?`<div class="post-txt">${esc(g.about)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش مجموعات لسه — اعمل أول مجموعة</div>';
   box.querySelectorAll('[data-g]').forEach(el2=>el2.onclick=e=>{if(e.target.dataset.gj)return;location.hash='group='+el2.dataset.g;groupView(+el2.dataset.g)});
@@ -442,10 +442,10 @@ async function groupView(id){
  $('#gback').onclick=()=>{location.hash='groups';groupsPage()};
  if($('#gj'))$('#gj').onclick=async()=>{const b=$('#gj');b.disabled=true;await DB.groupJoin(me,g);groupView(id)};
  if($('#gdel'))$('#gdel').onclick=async()=>{if(!confirm('حذف المجموعة وكل منشوراتها؟'))return;await DB.delGroup(id);toast('تم حذف المجموعة');location.hash='groups';groupsPage()};
- if($('#gavi'))$('#gavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#guper').textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){$('#guper').textContent=er.message||'تعذر رفع الصورة'}};
- if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;$('#gper').textContent='';
+ if($('#gavi'))$('#gavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;($('#guper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){($('#guper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
+ if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;($('#gper')||{}).textContent='';
   try{await DB.addGroupPost(me,id,$('#gtx').value);groupView(id)}
-  catch(e){$('#gper').textContent=e.message||'تعذر النشر';b.disabled=false}};
+  catch(e){($('#gper')||{}).textContent=e.message||'تعذر النشر';b.disabled=false}};
  try{const ps=await DB.groupPosts(id);const box=$('#gposts');
   box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(x.username)}</div><div class="mut small">${ago(x.at)}</div></div>${(x.username===(me.username||''))||g.isOwner?`<button class="btn ghost sm" data-dgp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات في المجموعة لسه</div>';
   box.querySelectorAll('[data-dgp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delGroupPost(+bt.dataset.dgp);groupView(id)});
