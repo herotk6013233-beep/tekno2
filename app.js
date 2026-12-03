@@ -279,6 +279,8 @@ async function userPage(id,mine){const u=await DB.profile(me,id),m=$('#main');co
  ${mine?'<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px"><button class="btn sm" id="ed">تعديل الحساب</button><button class="btn ghost sm" id="fr2">أصدقاء</button><button class="btn ghost sm" id="stg">الإعدادات</button><button class="btn ghost sm" id="dash">📊 لوحة المنشئ</button><button class="btn ghost sm" id="tm">الشروط</button><button class="btn ghost sm" id="pr">الخصوصية</button><div class="sp"></div><button class="btn ghost sm" id="lo">خروج</button></div>':`<div class="row" style="margin-top:12px;gap:6px"><button class="btn sm ${u.iFollow||u.requested?'ghost':''}" id="fl">${u.iFollow?'إلغاء المتابعة':u.requested?'تم إرسال الطلب':'متابعة'}</button><button class="btn ghost sm" id="rp2">تبليغ</button><button class="btn ghost sm" id="msg2">مراسلة</button></div>`}</div></div><div class="mut" style="margin:0 16px">المنشورات</div><div id="ps"></div>`;
  if($('#bk'))$('#bk').onclick=()=>{uview=null;shell()};
  if($('#dash'))$('#dash').onclick=()=>dashPage(me.id);
+ if($('#dash')&&!me.pro_mode)$('#dash').remove();
+ if(me.pro_mode&&$('#dash')){const b=document.createElement('button');b.className='btn ghost sm';b.id='invb';b.textContent='🎟 دعوة أصدقاء';b.onclick=()=>invitePage();$('#dash').parentElement.insertBefore(b,$('#dash').nextSibling)}
  if(mine){$('#lo').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};$('#pr').onclick=()=>legal('privacy');$('#tm').onclick=()=>legal('terms');$('#ed').onclick=()=>editPage(u);$('#fr2').onclick=()=>friendsPage();$('#stg').onclick=()=>settingsPage()}
  else{$('#fl').onclick=guard(async()=>{await DB.follow(me,{id,following:u.iFollow,requested:u.requested,is_private:u.is_private});meP=null;shell()});$('#rp2').onclick=guard(async()=>{if(confirm('تبليغ عن هذا الحساب؟')){await DB.reportUser(me,id);toast('تم التبليغ، شكراً')}});$('#msg2').onclick=()=>chatPage(id)}
  if(locked){$('#ps').innerHTML='<div class="card center mut">🔒 حساب خاص — تابع الحساب عشان تشوف المنشورات</div>';return}
@@ -374,7 +376,7 @@ async function verifyPage(){const r=await DB.myVerifyReq(me).catch(()=>null);con
  $('#bk').onclick=()=>settingsPage();
  $('#vrs').onclick=guard(async()=>{const t=$('#vr').value.trim();if(t.length<10)return ($('#verr')||{}).textContent='اكتب 10 حروف على الأقل';await DB.requestVerify(me,'profile',t);toast('تم إرسال الطلب ✅');verifyPage()})}
 function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card" style="padding:6px 14px">
- ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['طلب توثيق','vfy'],['دعوة أصدقاء','inv'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
+ ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['طلب توثيق','vfy'],['دعوة أصدقاء','inv'],['الوضع الاحترافي','pro'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
  <div class="card center"><button class="btn ghost" id="lo2">تسجيل الخروج</button></div><div class="card"><div class="name" style="color:var(--red)">حذف الحساب</div><p class="small">ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا. مفيش رجوع.</p><button class="btn ghost" id="delacc" style="width:100%;color:var(--red);border-color:var(--red)">حذف الحساب نهائيًا</button></div>`;
  $('#bk').onclick=()=>shell();$('#lo2').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
  $('#delacc').onclick=guard(async()=>{const w=prompt('اكتب كلمة: حذف');if(w!=='حذف')return;toast('جاري حذف الحساب...');await DB.deleteAccount(me);me=null;meP=null;toast('اتحذف الحساب');auth()});
@@ -384,6 +386,7 @@ function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 
   else if(k=='adm')adminPage();
   else if(k=='vfy')verifyPage();
   else if(k=='inv')invitePage();
+  else if(k=='pro'){const on=!!me.pro_mode;await DB.setPro(me,!on);me.pro_mode=!on;toast(on?'الوضع الاحترافي اتقفل':'الوضع الاحترافي اتفعّل');settingsPage()}
   else if(k=='not')notifPage();
   else if(k=='look'){const on=document.documentElement.dataset.theme=='light';document.documentElement.dataset.theme=on?'':'light';localStorage.setItem('t2_theme',on?'':'light');toast(on?'الوضع الليلي اتقفل':'الوضع النهاري اتفعل')}
   else if(k=='bio'){if(bioOn(me.id)){await bioDisable();toast('الفتح السريع اتقفل')}else{await bioEnable();toast('اتفعّل: هتقدر تفتح بالبصمة أو الوش')}}
