@@ -23,6 +23,7 @@ const DB=LIVE?{
  async edit(p,body){await sb.from('posts').update({body,edited:true}).eq('id',p.id)},
  async del(p){await sb.from('posts').delete().eq('id',p.id)},
  async like(me,p){if(p.likes.includes(me.id))await sb.from('likes').delete().match({post_id:p.id,user_id:me.id});else{await sb.from('likes').upsert({post_id:p.id,user_id:me.id},{ignoreDuplicates:true});if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:'like',post_id:p.id})}},
+ async setPro(me,val){const{error}=await sb.from('profiles').update({pro_mode:!!val}).eq('id',me.id);if(error)throw Error('تعذر الحفظ')},
  async myInvite(me){const{data}=await sb.from('profiles').select('invite_code').eq('id',me.id).maybeSingle();return(data||{}).invite_code||''},
  async referralStats(me){const{data:rs}=await sb.from('profiles').select('id,created_at').eq('referred_by',me.id);const rows=rs||[];const ids=rows.map(r=>r.id);let active=0,posted=0;
   if(ids.length){const{data:ps}=await sb.from('posts').select('user_id').in('user_id',ids);const cnt={};ids.forEach(i=>cnt[i]=0);(ps||[]).forEach(p=>{cnt[p.user_id]=(cnt[p.user_id]||0)+1});
@@ -190,6 +191,7 @@ const DB=LIVE?{
  async del(p){L.set('posts',L.get('posts',[]).filter(x=>x.id!==p.id))},
  async _n(to,a,kind){if(to===a.id)return;const pr=L.get('nprefs',null);if(pr){if((kind=='like'||kind=='vlike')&&pr.likes===false)return;if((kind=='comment'||kind=='reply'||kind=='vcomment')&&pr.comments===false)return;if((kind=='follow'||kind=='follow_req'||kind=='follow_accept')&&pr.follows===false)return;if(kind=='mention'&&pr.mentions===false)return;}const n=L.get('notifs',[]);n.push({to,kind,u:a.username,seen:false,at:now()});L.set('notifs',n)},
  async like(me,p){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const i=q.likes.indexOf(me.id);if(i>=0)q.likes.splice(i,1);else{q.likes.push(me.id);await this._n(q.user_id,me,'like')}L.set('posts',ps)},
+ async setPro(me,val){const us=L.get('users',[]);const u=us.find(x=>x.id===me.id);if(u){u.pro_mode=!!val;L.set('users',us)}},
  async myInvite(me){const us=L.get('users',[]);const u=us.find(x=>x.id===me.id);if(u&&!u.invite_code){u.invite_code=('T'+String(Math.random()).slice(2,9)).toUpperCase();L.set('users',us)}return (u||{}).invite_code||''},
  async referralStats(me){return{total:0,active:0,posted:0,posts:0,openReports:0,days:0,verified:!!(me||{}).is_verified,eligible:false}},
  async pageView(me,pageId){const pv=L.get('pviews',[]);if(!pv.some(x=>x[0]===pageId&&x[1]===me.id)){pv.push([pageId,me.id,now()]);L.set('pviews',pv)}},
