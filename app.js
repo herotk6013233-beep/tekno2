@@ -293,7 +293,7 @@ async function chatsPage(){const list=await DB.chatList(me);const m=$('#main');
  const a=$('#nchat'),b2=$('#nchat2');if(a)a.onclick=open;if(b2)b2.onclick=open;
  m.querySelectorAll('.chatrow').forEach(r=>r.onclick=()=>{chatPeer=r.dataset.p;chatPage(r.dataset.p)})}
 
-async function newChat(){const wrap=document.createElement('div');wrap.className='emojiPop';wrap.style.cssText='left:50%;transform:translateX(-50%);top:8%;width:min(380px,94vw);max-height:76vh;overflow:auto;display:block;padding:12px';
+async function newChat(){const wrap=document.createElement('div');wrap.className='sheetPop';
  wrap.innerHTML=`<div class="row"><div class="name">محادثة جديدة</div><div class="sp"></div><button class="btn ghost sm" id="ncc">✕</button></div><input id="ncq" placeholder="ابحث بالاسم أو @المستخدم" style="margin-top:10px"><div id="ncr" style="margin-top:10px"><div class="mut center" style="padding:10px">جاري التحميل...</div></div>`;
  document.body.append(wrap);
  wrap.querySelector('#ncc').onclick=ev=>{ev.stopPropagation();wrap.remove()};
@@ -343,7 +343,7 @@ async function chatPage(peer){chatPeer=peer;const u=await DB.profile(me,peer);co
  sc()}
 const fwdBody=m=>m.body||(m.image?'📷 صورة':'');
 async function fwdPick(msg){if(!msg)return;if(msg.audio)return toast('الرسائل الصوتية مش بتتحوّل');
- const list=await Promise.all((await DB.chatList(me)).map(async c=>c.username?c:{...c,username:((await DB.profile(me,c.peer).catch(()=>null))||{}).username||'محادثة'}));const wrap=document.createElement('div');wrap.className='emojiPop';wrap.style.cssText='left:50%;transform:translateX(-50%);top:14%;width:min(340px,92vw);max-height:60vh;overflow:auto;display:block;padding:12px';
+ const list=await Promise.all((await DB.chatList(me)).map(async c=>c.username?c:{...c,username:((await DB.profile(me,c.peer).catch(()=>null))||{}).username||'محادثة'}));const wrap=document.createElement('div');wrap.className='sheetPop';
  wrap.innerHTML='<div class="name" style="margin-bottom:8px">حوّل الرسالة إلى</div>'+(list.length?list.map(c=>`<button type="button" class="btn ghost sm" data-f="${c.peer}" style="display:block;width:100%;margin-bottom:6px">${esc(c.username||'محادثة')}</button>`).join(''):'<div class="mut">مفيش محادثات</div>');
  document.body.append(wrap);
  wrap.querySelectorAll('[data-f]').forEach(b=>b.onclick=guard(async ev=>{ev.stopPropagation();await DB.send(me,b.dataset.f,fwdBody(msg),msg.image||undefined);wrap.remove();toast('تم التحويل ✅')}));
