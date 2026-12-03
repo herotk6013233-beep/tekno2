@@ -1,0 +1,313 @@
+const $=s=>document.querySelector(s),A=$('#app');
+const I={user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+login:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
+shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>',
+add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+vid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>',
+poll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="15"/></svg>',
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+star:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" style="color:var(--cy);width:18px;height:18px"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>',
+menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+g:'<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.6z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4L1.4 6.6C.5 8.4 0 10.1 0 12s.5 3.6 1.4 5.4z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.1 2.7 1.4 6.6l3.8 3c.9-2.8 3.6-4.9 6.8-4.9z"/></svg>'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BAD=/(porn|sex|xxx|سكس|اباح|إباح|نيك)/i;
+let me=null,tab=new URLSearchParams(location.search).get('tab')||'home',uview=null,busy=false,OL=new Set(),chatPeer=null,typingCh=null;
+const av=(n,a,big)=>`<div class="av ${big?'big':''}">${a?`<img src="${esc(a)}">`:esc((n||'?')[0].toUpperCase())}</div>`;
+const ago=t=>{const m=(Date.now()-new Date(t))/6e4;return m<1?'الآن':m<60?`منذ ${m|0} د`:m<1440?`منذ ${m/60|0} س`:`منذ ${m/1440|0} يوم`};
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2500)};
+const guard=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message||'حصل خطأ')}};
+const mtxt=s=>esc(s).replace(/@([\w\u0600-\u06FF]{3,20})/g,'<a href="#" class="mn">\u2066@$1\u2069</a>').replace(/#([\w\u0600-\u06FF_]{2,30})/g,'<a href="#" class="ht">\u2066#$1\u2069</a>');
+const at=n=>'\u2066@'+esc(n)+'\u2069';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const bioKey=id=>'t2_bio_'+id;
+const bioOn=id=>!!localStorage.getItem(bioKey(id));
+const bioSupported=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+async function bioEnable(){if(!bioSupported())throw Error('الجهاز أو المتصفح مش بيدعم البصمة');
+ if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false)))throw Error('مفيش بصمة أو وش مسجّل على الجهاز');
+ const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'تكنو 2'},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:me.username,displayName:me.username},
+  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+  authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
+ localStorage.setItem(bioKey(me.id),b64u(c.rawId))}
+async function bioDisable(){localStorage.removeItem(bioKey(me.id))}
+async function bioUnlock(){const id=localStorage.getItem(bioKey(me.id));if(!id)return true;
+ return !!(await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}}))}
+function lockScreen(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" onerror="this.onerror=null;this.src='icon-512.png'" alt="تكنو 2"><p style="margin-top:6px;font-weight:700">${esc(me.username)}</p><button class="btn" id="bl" style="margin-top:16px;width:70%">${I.lock} افتح بالبصمة</button><button class="btn ghost sm" id="bout" style="margin-top:12px">تسجيل الخروج</button></div>`;
+ $('#bl').onclick=async()=>{const b=$('#bl');if(!b||b.dataset.busy)return;b.dataset.busy='1';const t=b.textContent;b.textContent='...';
+  let ok=false;try{ok=await bioUnlock()}catch(e){ok=false}
+  if(!ok){if(b&&document.body.contains(b)){delete b.dataset.busy;b.textContent=t}toast('البصمة ما اتقبلتش، جرّب تاني');return}
+  sessionStorage.setItem('t2_unlocked','1');tab='home';
+  try{await shell()}catch(e){location.reload()}};
+ $('#bout').onclick=async()=>{await DB.logout();me=null;auth()}}
+
+function splash(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" onerror="this.onerror=null;this.src='icon-512.png'" alt="تكنو 2"><p style="margin-top:4px;font-weight:700">تواصل .. شارك .. اكتشف</p><div class="spin"></div><p class="mut small">جاري التحميل...</p></div>`}
+function offbar(on){let b=document.getElementById('offbar');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='offbar';b.className='offbar';b.textContent='مفيش إنترنت — التطبيق هيحدّث أول ما الاتصال يرجع';document.body.appendChild(b)}
+addEventListener('offline',()=>offbar(true));
+addEventListener('online',()=>{offbar(false);toast('رجع الاتصال ✅')});
+addEventListener('unhandledrejection',e=>{const m=e&&e.reason&&e.reason.message;if(m&&!/AbortError|Failed to fetch/i.test(m))toast(m)});
+async function boot(){if(!navigator.onLine)offbar(true);if(new URLSearchParams(location.search).get('theme')=='light'||localStorage.getItem('t2_theme')=='light')document.documentElement.dataset.theme='light';
+ splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
+function head(t,back){return`<header>${back?'<button class="btn ghost sm" id="bk">→</button>':''}<div class="logo">${t||'تكنو 2'}</div><div class="mut">${me?'@'+esc(me.username):''}</div></header>`}
+function auth(mode='login',err=''){A.innerHTML=`<div class="hero"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"></div>
+<div class="card"><div class="tabs"><button class="btn ${mode=='login'?'':'ghost'} sm" id="m1">${I.login}دخول</button><button class="btn ${mode=='signup'?'':'ghost'} sm" id="m2">${I.plus}حساب جديد</button></div>
+${mode=='signup'?`<div class="field">${I.user}<input id="fn" placeholder="الاسم الكامل" maxlength="60"></div><div class="field">${I.user}<input id="u" placeholder="اسم المستخدم" maxlength="20"></div>`:''}<div class="field">${I.user}<input id="e" type="email" placeholder="الإيميل" dir="ltr"></div>${mode=='reset'?'':`<div class="field">${I.lock}<input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)" dir="ltr"></div>`}
+${mode=='login'?`<label class="row small" style="margin-top:10px;gap:6px;justify-content:flex-start;cursor:pointer"><input type="checkbox" id="rm" checked style="width:18px;margin:0">تذكرني</label>`:''}
+<p style="color:var(--red);margin-top:8px">${esc(err)}</p><button class="btn" id="go" style="width:100%;margin-top:12px">${mode=='login'?I.login+'دخول':mode=='signup'?I.plus+'إنشاء حساب':'إرسال رابط الاستعادة'}</button>
+${mode!='reset'?`<div class="or"><span>أو</span></div><button class="btn ggl" id="gg" disabled>${I.g}<span>الدخول بواسطة جوجل — قريباً</span></button>`:''}
+${mode=='login'?'<p class="center" style="margin-top:14px"><a href="#" id="fg">نسيت كلمة السر؟</a></p>':''}
+<p class="small legal" style="margin-top:14px">${I.shield}<span>بالتسجيل أنت توافق على <a href="#" id="tm">الشروط</a> و<a href="#" id="pv">الخصوصية</a>. عمرك 13 سنة أو أكتر.</span></p></div>`;
+ $('#m1').onclick=()=>auth('login');$('#m2').onclick=()=>auth('signup');$('#pv').onclick=e=>{e.preventDefault();legal('privacy')};$('#tm').onclick=e=>{e.preventDefault();legal('terms')};
+ if($('#fg'))$('#fg').onclick=e=>{e.preventDefault();auth('reset')};
+ $('#go').onclick=async()=>{try{const e=$('#e').value.trim();
+  if(mode=='reset'){await DB.reset(e);return auth('login','تم إرسال رابط الاستعادة على إيميلك')}
+  const p=$('#p').value;if(p.length<6)throw Error('كلمة السر قصيرة');
+  if(mode=='signup'){const u=$('#u').value.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\s]/g,'').toLowerCase();if(!/^[a-z0-9_\u0600-\u06FF]{3,20}$/.test(u))throw Error('اسم المستخدم: من 3 لـ 20 حرف إنجليزي أو عربي أو أرقام، من غير مسافات أو رموز');$('#u').value=u;await DB.signup(u,e,p,$('#fn').value.trim())}else await DB.login(e,p);
+  if(mode=='login'&&$('#rm')&&!$('#rm').checked)addEventListener('pagehide',()=>DB.logout(),{once:true});
+  me=await DB.me();if(me)sessionStorage.setItem('t2_unlocked','1');if(!me){if(mode=='signup')return auth('login','تم التسجيل. افتح إيميلك واضغط رابط التأكيد ثم ادخل');throw Error('بيانات غلط أو الإيميل لم يؤكد بعد')}tab='home';shell()}catch(x){auth(mode,x.message)}}}
+function newpw(){A.innerHTML=`${head('كلمة سر جديدة')}<div class="card"><input id="p" type="password" placeholder="كلمة السر الجديدة" dir="ltr"><button class="btn" id="go" style="width:100%;margin-top:10px">حفظ</button></div>`;
+ $('#go').onclick=guard(async()=>{const p=$('#p').value;if(p.length<6)throw Error('كلمة السر قصيرة');await DB.setPw(p);toast('تم التغيير');boot()})}
+const LEGAL={privacy:['سياسة الخصوصية',`نجمع: الإيميل، اسم المستخدم، الصورة، نبذتك، منشوراتك وتعليقاتك وصورك، لتشغيل التطبيق فقط.
+لا نبيع بياناتك ولا نشاركها مع إعلانات.
+البيانات محفوظة على خوادم Supabase.
+تقدر تعدل بياناتك وتحذف منشوراتك في أي وقت، وتطلب حذف حسابك بالتواصل مع الإدارة.
+الصور والمنشورات ظاهرة لكل مستخدمي المنصة.
+التطبيق للأعمار 13 سنة فأكثر.`],terms:['الشروط والأحكام',`باستخدامك تكنو 2 توافق على الآتي:
+• ممنوع المحتوى الإباحي أو العنيف أو المسيء أو التحريض أو التنمر.
+• ممنوع انتحال شخصية أو نشر بيانات الغير أو صورهم بدون إذنهم.
+• ممنوع الاحتيال والسبام والروابط الضارة.
+• أنت مسؤول عن محتواك.
+• للإدارة حق حذف أي محتوى وإيقاف أي حساب مخالف بدون إنذار.
+• المنصة تُقدَّم كما هي بدون ضمان.`]};
+function legal(k){A.innerHTML=`${head(LEGAL[k][0],1)}<div class="card post-txt">${esc(LEGAL[k][1])}</div>`;$('#bk').onclick=()=>me?shell():auth()}
+let meP=null,pq='';
+ async function shell(keep){const ns=(await DB.notifs(me)).filter(n=>!n.seen).length,y=scrollY;const UN=await DB.unread(me).catch(()=>0);
+ if(!meP)meP=await DB.profile(me,me.id).catch(()=>null);
+ A.innerHTML=`<header><button class="wbtn wide" id="hb">${I.menu}</button><div class="logo">تكنو 2</div><div class="wsearch wide">${I.search}<input id="wq" placeholder="ابحث باسم المستخدم..." value="${esc(pq)}"></div><div class="wacts wide"><button class="wbtn" id="wb">${I.bell}${ns?`<b class="badge">${ns}</b>`:''}</button><button class="wbtn avb" id="wa">${me.avatar?`<img src="${esc(me.avatar)}">`:esc((me.username||'?')[0].toUpperCase())}<i class="dot"></i></button></div><div class="mut ph">${at(me.username)}</div><button class="wbtn ph" id="ws" style="margin-inline-start:auto">${I.search}</button></header>
+<div class="wrap"><aside class="rgt wide"><div class="card side" style="padding:0;overflow:hidden"><div class="mcover"></div><div class="sideb"><div class="av big" style="position:relative">${me.avatar?`<img src="${esc(me.avatar)}">`:esc((me.username||'?')[0].toUpperCase())}<i class="dot"></i></div>
+ <div class="name" style="margin-top:6px;font-size:17px">${at(me.username)}</div><div class="mut" style="margin:4px 0">${esc(me.bio||'')}</div>
+ <div class="stats"><div><b>${meP?meP.posts:0}</b>منشور</div><div><b>${meP?meP.followers:0}</b>متابع</div><div><b>${meP?meP.following:0}</b>يتابع</div></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn sm" id="se">تعديل البيانات</button><button class="btn ghost sm" id="st">الشروط</button><button class="btn ghost sm" id="sp2">الخصوصية</button><button class="btn ghost sm" id="so">خروج</button></div></div></div>
+ <div class="card side"><div class="name" style="display:flex;gap:6px;align-items:center">المنشورات المميزة ${I.star}</div><div class="mut center" style="padding:16px 0">لا توجد منشورات بعد.</div></div></aside>
+<main id="main"></main>
+<aside class="lft wide"><div class="card side center"><img class="logo-img" src="logo-header.webp" alt="تكنو 2" style="width:100%"><p class="mut" style="margin-top:2px">شارك لحظاتك مع أصحابك</p><div class="row" style="margin-top:10px;justify-content:center"><button class="btn sm" id="q1">${I.add}نشر</button><button class="btn ghost sm" id="q2">حسابي</button></div><p class="small" style="margin-top:10px"><a href="#" id="q3">الشروط</a> · <a href="#" id="q4">الخصوصية</a></p></div></aside></div>
+<nav>${[['home',I.home,'الرئيسية'],['videos',I.vid,'فيديوهات'],['add',I.add,'نشر'],['chats',I.chat,'محادثات'],['notif',I.bell,'إشعارات'],['me',I.user,'حسابي']].map(([k,i,l])=>`<button data-t="${k}" class="${tab==k?'on':''}"><span>${i}</span>${l}${k=='notif'&&ns?`<b class="badge">${ns}</b>`:''}${k=='chats'&&UN?`<b class="badge">${UN}</b>`:''}</button>`).join('')}</nav>`;
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;uview=null;shell()});
+ const go=t=>{tab=t;uview=null;shell()};
+ $('#wb').onclick=()=>go('notif');$('#wa').onclick=()=>go('me');$('#hb').onclick=()=>document.body.classList.toggle('hideL');if($('#ws'))$('#ws').onclick=()=>go('people');
+ $('#wq').onkeydown=e=>{if(e.key=='Enter'){pq=e.target.value.trim();go('people')}};
+ $('#se').onclick=()=>go('me');$('#st').onclick=()=>legal('terms');$('#sp2').onclick=()=>legal('privacy');
+ $('#so').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
+ $('#q1').onclick=()=>go('add');$('#q2').onclick=()=>go('me');$('#q3').onclick=e=>{e.preventDefault();legal('terms')};$('#q4').onclick=e=>{e.preventDefault();legal('privacy')};
+ if(uview)await userPage(uview);else await({home:()=>feed(),people:people,videos:videosPage,chats:chatsPage,add:compose,notif:notifs,me:()=>userPage(me.id,1),settings:settingsPage,privacy:privacyPage})[tab]();if(location.hash=='#nset'){location.hash='';await notifPage()}if(keep)scrollTo(0,y)}
+function cmHTML(p){const top=p.comments.filter(c=>!c.parent);const one=(c,r)=>`<div class="cm ${r?'rep':''}"><b>${esc(c.u)}</b> ${esc(c.t)} <span class="mut">${c.uid===me.id?'<a href="#" data-a="dc" data-c="'+c.id+'">حذف</a>':''} ${r?'':'<a href="#" data-a="rp" data-c="'+c.id+'">رد</a>'}</span></div>`;
+ return top.map(c=>one(c)+p.comments.filter(r=>r.parent===c.id).map(r=>one(r,1)).join('')).join('')}
+function postHTML(p){const lk=p.likes.includes(me.id);return`<div class="card" data-id="${p.id}"><div class="row" data-a="user" data-u="${p.user_id}" style="cursor:pointer">${av(p.username,p.avatar)}<div class="sp"><div class="name">${esc(p.username)}</div><div class="mut">${ago(p.at)}${p.edited?' · معدّل':''}</div></div></div>
+${p.body?`<div class="post-txt">${mtxt(p.body)}</div>`:''}${p.image?`<img class="post-img" src="${esc(p.image)}">`:''}
+<div class="acts"><button data-a="like" class="${lk?'on':''}">${lk?'❤️':'🤍'} ${p.likes.length}</button><button data-a="cm">💬 ${p.comments.length}</button><button data-a="share">↗ مشاركة</button><div class="sp"></div><button data-a="more">⋯</button></div>
+<div class="cmw" style="display:none">${cmHTML(p)}<div class="row" style="margin-top:8px"><input placeholder="اكتب تعليق" maxlength="500"><button class="btn sm" data-a="send">إرسال</button></div></div></div>`}
+async function storyBar(){const gs=await DB.stories(me),mine=await DB.myStories(me);
+ const others=gs.filter(g=>g.user_id!==me.id);
+ return `<div class="storybar"><div class="stItem" id="stAdd"><div class="stRing ${mine.length?'has':'add'}"><div class="av">${me.avatar?`<img src="${esc(me.avatar)}">`:esc((me.username||'?')[0].toUpperCase())}</div>${mine.length?'':'<i class="plus">+</i>'}</div><div class="stName">قصتك</div></div>
+ ${others.map(g=>`<div class="stItem" data-u="${g.user_id}"><div class="stRing ${g.allSeen?'seen':'has'}"><div class="av">${g.avatar?`<img src="${esc(g.avatar)}">`:esc((g.username||'?')[0].toUpperCase())}</div></div><div class="stName">${esc(g.username)}</div></div>`).join('')}</div>`}
+
+function wireStories(){const add=$('#stAdd');if(add)add.onclick=()=>{$('#stFile').click()};
+ const f=$('#stFile');if(f)f.onchange=guard(async()=>{const file=f.files[0];if(!file)return;toast('جاري الرفع...');const url=await DB.upload(me,file);await DB.addStory(me,url,'');toast('نُشرت قصتك ✅');tab='home';shell()});
+ document.querySelectorAll('.stItem[data-u]').forEach(el=>el.onclick=()=>storyViewer(el.dataset.u))}
+
+async function storyViewer(uid){const gs=await DB.stories(me);const g=gs.find(x=>x.user_id===uid);if(!g)return;let i=0;
+ const ov=document.createElement('div');ov.className='stOverlay';document.body.append(ov);
+ let timer=null;
+ const close=()=>{if(timer)clearInterval(timer);ov.remove()};
+ const draw=()=>{const s=g.items[i];if(!s)return close();
+  ov.innerHTML=`<div class="stProg">${g.items.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
+  <div class="stHead">${av(g.username,g.avatar)}<div class="sp"><div class="name">${esc(g.username)}</div><div class="mut">${ago(s.at)}</div></div><button class="wbtn" id="stx">✕</button></div>
+  <img class="stImg" src="${esc(s.image)}">${s.caption?`<div class="stCap">${esc(s.caption)}</div>`:''}`;
+  ov.querySelector('#stx').onclick=e=>{e.stopPropagation();close()};
+  DB.viewStory(me,s.id).catch(()=>{})};
+ const next=()=>{i++;if(i>=g.items.length)return close();draw();if(timer)clearInterval(timer);timer=setInterval(next,5000)};
+ ov.onclick=e=>{if(e.target.closest('#stx'))return;const r=ov.getBoundingClientRect();if(e.clientX<r.width/2){if(i>0){i--;draw()}}else next()};
+ draw();timer=setInterval(next,5000)}
+
+async function feed(uid,into){const ps=await DB.feed(me,uid);const m=into||$('#main');
+ if(!uid&&!into){m.insertAdjacentHTML('beforeend',await storyBar()+`<input type="file" id="stFile" accept="image/*" style="display:none"><div class="card"><div class="row">${av(me.username,me.avatar)}<input id="ct" placeholder="اكتب باسمك منشورًا..." readonly style="cursor:pointer"></div><div class="chips"><button class="chip ci" data-c="i">${I.img}صورة</button><button class="chip cv" data-c="v">${I.vid}فيديو</button><button class="chip cp" data-c="p">${I.poll}استفتاء</button><button class="chip ce" data-c="e">${I.cal}مناسبة</button></div></div>`);
+  $('#ct').onclick=()=>{tab='add';shell()};m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(b.dataset.c=='i'){tab='add';shell()}else if(b.dataset.c=='v'){tab='videos';shell()}else toast('قريباً')});wireStories()}
+ m.insertAdjacentHTML('beforeend',ps.length?ps.map(postHTML).join(''):'<div class="card center mut">لا توجد منشورات بعد.</div>');
+ let reply=null;m.addEventListener('click',guard(async e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const c=b.closest('.card'),p=c&&ps.find(x=>x.id==c.dataset.id),a=b.dataset.a;
+  if(a=='user'){uview=b.dataset.u;return shell()}
+  const ht=e.target.closest('.ht');if(ht){stab='posts';sq=ht.textContent.trim().replace(/\u2066|\u2069/g,'');tab='people';return shell()}
+  const mn=e.target.closest('.mn');if(mn){const n=mn.textContent.slice(1);const us=await DB.users(me,n);const u=us.find(x=>x.username===n);if(u){uview=u.id;shell()}return}
+  if(a=='like'){await DB.like(me,p);shell(1)}
+  else if(a=='cm')c.querySelector('.cmw').style.display='block';
+  else if(a=='rp'){reply=+b.dataset.c;const i=c.querySelector('input');i.placeholder='اكتب ردك...';i.focus()}
+  else if(a=='dc'){if(confirm('حذف التعليق؟')){await DB.delComment({id:+b.dataset.c});shell(1)}}
+  else if(a=='send'){const t=c.querySelector('input').value.trim();if(!t)return;if(BAD.test(t))throw Error('النص مخالف للقواعد');await DB.comment(me,p,t,reply);DB.mentions(me,t).catch(()=>{});shell(1)}
+  else if(a=='share'){const u=location.origin+location.pathname;try{navigator.share?await navigator.share({title:'تكنو 2',text:(p.body||'').slice(0,100),url:u}):(await navigator.clipboard.writeText(u),toast('تم نسخ الرابط'))}catch{}}
+  else if(a=='more'){if(p.user_id===me.id){const ch=prompt('1 = تعديل المنشور\n2 = حذف المنشور');if(ch=='1'){const t=prompt('عدّل النص',p.body);if(t!==null&&t.trim()&&!BAD.test(t)){await DB.edit(p,t.trim());shell(1)}}else if(ch=='2'&&confirm('متأكد؟')){await DB.del(p);shell(1)}}
+   else{const ch=prompt('1 = تبليغ عن المنشور\n2 = حظر '+p.username);if(ch=='1'){await DB.report(me,p,'مخالف');toast('تم التبليغ، شكراً')}else if(ch=='2'&&confirm('حظر؟')){await DB.block(me,p.user_id);shell()}}}}))}
+const vidMeta=f=>new Promise((res,rej)=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>res(v.duration);v.onerror=()=>rej(Error('الملف مش فيديو مدعوم'));v.src=URL.createObjectURL(f)});
+function vidThumb(f,t){return new Promise((res,rej)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);v.src=u;v.onloadeddata=()=>{try{v.currentTime=Math.min(0.4,Math.max(0.1,(t||2)/2))}catch(e){}};v.onseeked=()=>{try{const vw=v.videoWidth||480,vh=v.videoHeight||480,w=Math.min(480,vw),c=document.createElement('canvas');c.width=w;c.height=Math.round(w*vh/vw);c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(Error('thumb'))},'image/jpeg',.72)}catch(e){rej(e)}};v.onerror=()=>{URL.revokeObjectURL(u);rej(Error('تعذر قراءة الفيديو'))}})}
+async function pickVideo(f){const d=await vidMeta(f);if(!isFinite(d)||d<=0)throw Error('الملف مش فيديو صالح');if(d>60.5)throw Error('أقصى طول للفيديو دقيقة واحدة — الفيديو ده '+Math.round(d)+' ثانية');if(f.size>26214400)throw Error('حجم الفيديو أكبر من 25 ميجا — صوّره بجودة أقل');return Math.max(1,Math.round(d))}
+function compose(){let img=null,vid=null,vdur=0,vthumb=null;$('#main').innerHTML=`<div class="card"><textarea id="t" maxlength="2000" placeholder="اكتب وصف الفيديو أو المنشور..."></textarea><div id="pv"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><label class="btn ghost sm">📷 صورة<input id="f" type="file" accept="image/*" hidden></label><label class="btn ghost sm">🎬 فيديو (دقيقة كحد أقصى)<input id="fv" type="file" accept="video/*" hidden></label><div class="sp"></div><button class="btn" id="pub">نشر</button></div><p id="er" style="color:var(--red);margin-top:8px"></p><p class="small">ممنوع المحتوى الإباحي والمسيء. أقصى حجم للفيديو 25 ميجا.</p></div>`;
+ $('#f').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;vid=null;vdur=0;img=await DB.upload(me,f);$('#pv').innerHTML=`<img class="post-img" src="${img}">`});
+ $('#fv').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;toast('بنتأكد من الفيديو...');vdur=await pickVideo(f);toast('جاري رفع الفيديو...');vid=await DB.uploadVideo(me,f,vdur);img=null;vthumb=await vidThumb(f,vdur).then(b=>DB.upload(me,new File([b],'thumb.jpg',{type:'image/jpeg'}))).catch(()=>null);$('#pv').innerHTML=`<video src="${esc(vid)}" controls playsinline style="width:100%;border-radius:14px;display:block"></video><div class="mut small" style="margin-top:6px">المدة: ${vdur} ثانية</div>`});
+ $('#pub').onclick=guard(async()=>{const t=$('#t').value.trim();if(!t&&!img&&!vid)return;if(BAD.test(t))return $('#er').textContent='النص مخالف لقواعد التطبيق';if(vid){if(t.length>300)return $('#er').textContent='وصف الفيديو 300 حرف كحد أقصى';await DB.addVideo(me,vid,t,vdur,vthumb);toast('تم نشر الفيديو ✅');tab='videos';return shell()}await DB.post(me,t,img);DB.mentions(me,t).catch(()=>{});tab='home';shell()})}
+async function videosPage(){const vs=await DB.videos(me);const m=$('#main');
+ m.innerHTML=`<div class="reels"><button class="btn" id="vadd" style="width:100%">＋ فيديو جديد (دقيقة كحد أقصى)</button>${vs.length?vs.map(v=>`<div class="reel" data-v="${v.id}"><video class="reelVid" src="${esc(v.video)}${v.thumb?'':'#t=0.2'}" poster="${esc(v.thumb||'')}" controls playsinline preload="metadata"></video>
+  <div class="reelInfo"><div class="row" data-a="u" data-u="${v.user_id}" style="cursor:pointer">${av(v.username,v.avatar)}<div class="sp"><div class="name">${esc(v.username)}</div><div class="mut">${ago(v.at)} · ${v.duration} ثانية</div></div></div>
+  ${v.caption?`<div class="reelCap">${mtxt(v.caption)}</div>`:''}
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" data-a="like">${v.likes.includes(me.id)?'❤️':'🤍'} ${v.likes.length}</button><button class="btn ghost sm" data-a="cm">💬 ${v.comments.length}</button>${v.user_id===me.id?'<div class="sp"></div><button class="btn ghost sm" data-a="del">🗑 حذف</button>':''}</div>
+  <div class="vcw" style="display:none">${v.comments.length?v.comments.map(c=>`<div class="cm"><b>${esc(c.u)}</b> ${esc(c.t)}</div>`).join(''):'<div class="mut small">لا تعليقات لسه</div>'}<div class="row" style="margin-top:6px"><input placeholder="اكتب تعليق" maxlength="500" style="margin:0"><button class="btn sm" data-a="send">إرسال</button></div></div></div>`).join(''):'<div class="card center mut" style="margin:12px">مفيش فيديوهات لسه — من ➕ انشر أول فيديو</div>'}</div>`;
+ $('#vadd').onclick=()=>{tab='add';shell()};
+ m.addEventListener('click',guard(async e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=b.closest('.reel'),v=r&&vs.find(x=>x.id==r.dataset.v),a=b.dataset.a;
+  if(a=='u'){uview=b.dataset.u;return shell()}
+  if(a=='like'){await DB.likeVideo(me,v);return videosPage()}
+  if(a=='cm'){const w=r.querySelector('.vcw');w.style.display=w.style.display=='none'?'block':'none';return}
+  if(a=='send'){const t=r.querySelector('.vcw input').value.trim();if(!t)return;if(BAD.test(t))throw Error('النص مخالف للقواعد');await DB.commentVideo(me,v,t);return videosPage()}
+  if(a=='del'){if(confirm('تحذف الفيديو؟')){await DB.delVideo(v);toast('تم حذف الفيديو');videosPage()}}}))}
+let sq='',stab='all';
+async function people(){const uq=new URLSearchParams(location.search).get('q');if(uq)sq=uq;const m=$('#main');
+ m.innerHTML=`<div style="margin:12px 12px 0"><div class="field" style="margin-top:0">${I.search}<input id="q" placeholder="ابحث عن أشخاص أو كلمات أو #هاشتاج" value="${esc(sq)}"></div>
+ <div class="tabs" style="margin-top:10px"><button class="btn ${stab=='all'?'':'ghost'} sm" data-s="all">الكل</button><button class="btn ${stab=='people'?'':'ghost'} sm" data-s="people">أشخاص</button><button class="btn ${stab=='posts'?'':'ghost'} sm" data-s="posts">منشورات</button></div></div><div id="res"></div>`;
+ let found=[];
+ const load=async()=>{const q=$('#q').value.trim();sq=q;const res=$('#res');if(!q){found=[];res.innerHTML='<div class="card center mut">اكتب اسم أو كلمة أو #هاشتاج</div>';return}
+  const tag=q.startsWith('#');found=[];
+  const us=(stab=='posts')?[]:await DB.users(me,tag?'':q).catch(()=>[]);
+  const ps=(stab=='people')?[]:await DB.searchPosts(me,q).catch(()=>[]);
+  let html='';
+  if(us.length&&stab!='posts')html+=`<div class="card"><div class="name" style="margin-bottom:4px">أشخاص (${us.length})</div>${us.map(u=>`<div class="row" style="margin-top:10px" data-id="${u.id}"><div class="row sp" data-a="user" style="cursor:pointer">${av(u.username,u.avatar)}<div><div class="name">${esc(u.username)}</div><div class="mut">${esc(u.bio||'')}</div></div></div><button class="btn sm ${u.following?'ghost':''}" data-a="f">${u.following?'إلغاء المتابعة':'متابعة'}</button></div>`).join('')}</div>`;
+  if(stab!='people'){html+=`<div style="position:relative;z-index:2;margin:16px 6px 0;font-weight:800;font-size:13px;color:var(--cy)">منشورات ${tag?'في '+esc(q):'فيها "'+esc(q)+'"'} (${ps.length})</div>`;html+=ps.length?ps.map(postHTML).join(''):'<div class="card center mut">مفيش منشورات مطابقة</div>';}
+  found=ps;res.innerHTML=html||'<div class="card center mut">مفيش نتايج</div>';
+  res.onclick=guard(async e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
+   const card=b.closest('.card[data-id]'),p=card&&found.find(x=>x.id==card.dataset.id),a=b.dataset.a;
+   if(a=='user'){uview=b.dataset.u||(card&&card.dataset.id);return shell()}
+   if(a=='f'){await DB.follow(me,us.find(u=>u.id==b.closest('.card').dataset.id||u.id==card.dataset.id));return load()}
+   if(!p)return;
+   if(a=='like'){await DB.like(me,p);return load()}
+   if(a=='cm'){const w=card.querySelector('.cmw');w.style.display=w.style.display=='none'?'block':'none';return}
+   if(a=='send'){const t=card.querySelector('.cmw input').value.trim();if(!t)return;if(BAD.test(t))throw Error('النص مخالف للقواعد');await DB.comment(me,p,t);return load()}
+   if(a=='more'){if(p.user_id===me.id){if(confirm('تحذف المنشور؟')){await DB.del(p);load()}}else if(confirm('تبليغ عن المنشور؟')){await DB.report(me,p,'مخالف');toast('تم التبليغ، شكراً')}}
+   else if(a=='share'){const u=location.origin+location.pathname;try{navigator.share?await navigator.share({title:'تكنو 2',url:u}):(await navigator.clipboard.writeText(u),toast('تم نسخ الرابط'))}catch{}}})};
+ m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{stab=b.dataset.s;people()});
+ let t;$('#q').oninput=()=>{clearTimeout(t);t=setTimeout(load,350)};
+ $('#q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(t);load()}};
+ load()}
+async function notifs(){const ns=await DB.notifs(me);const T={like:'أعجب بمنشورك ❤️',comment:'علّق على منشورك 💬',reply:'رد على تعليقك ↩️',follow:'بدأ يتابعك 👤',follow_req:'طلب يتابعك 📩',follow_accept:'قبل طلب متابعتك ✅',mention:'ذكرك في منشور 🏷️',vlike:'أعجب بفيديوك 🎬',vcomment:'علّق على فيديوك 💬'};
+ $('#main').innerHTML=`<div class="card row" style="padding:10px 14px"><div class="sp name">الإشعارات (${ns.length})</div>${ns.length?'<button class="btn ghost sm" id="ncl">مسح الكل</button>':''}</div>`+(ns.length?ns.map(n=>`<div class="card row" style="${n.seen?'':'border-color:var(--ac)'}">${av(n.u)}<div class="sp"><b>${esc(n.u)}</b> ${T[n.kind]||''}<div class="mut">${ago(n.at)}</div></div></div>`).join(''):'<div class="card center mut">مفيش إشعارات</div>');if($('#ncl'))$('#ncl').onclick=guard(async()=>{if(confirm('تمسح كل الإشعارات؟')){await DB.clearNotifs(me);toast('اتمسحت');notifs()}});await DB.seen(me)}
+async function userPage(id,mine){const u=await DB.profile(me,id),m=$('#main');const locked=u.is_private&&!u.iFollow&&!mine;
+ m.innerHTML=`${uview?'<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div>':''}<div class="card" style="padding:0;overflow:hidden"><div class="cover" style="${u.cover?`background-image:url(${esc(u.cover)})`:''}"></div><div style="padding:0 14px 14px;margin-top:-42px"><div style="position:relative;display:inline-block">${av(u.username,u.avatar,1)}${OL.has(id)?'<i class="dot"></i>':''}</div>
+ <div class="name" style="margin-top:8px;font-size:18px">${esc(u.full_name||u.username)}${u.is_verified?' <span class="vb">✔</span>':''}</div><div class="mut">${at(u.username)}</div>
+ <div style="margin:4px 0">${OL.has(id)?'<span class="onl">● متصل الآن</span>':u.last_seen?`<span class="mut">آخر ظهور ${ago(u.last_seen)}</span>`:''}</div><div class="mut" style="margin:6px 0">${esc(u.bio||'')}</div>
+ <div class="stats"><div><b>${u.posts}</b>منشور</div><div><b>${u.followers}</b>متابع</div><div><b>${u.following}</b>يتابع</div></div>
+ ${mine?'<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px"><button class="btn sm" id="ed">تعديل الحساب</button><button class="btn ghost sm" id="fr2">أصدقاء</button><button class="btn ghost sm" id="stg">الإعدادات</button><button class="btn ghost sm" id="tm">الشروط</button><button class="btn ghost sm" id="pr">الخصوصية</button><div class="sp"></div><button class="btn ghost sm" id="lo">خروج</button></div>':`<div class="row" style="margin-top:12px;gap:6px"><button class="btn sm ${u.iFollow||u.requested?'ghost':''}" id="fl">${u.iFollow?'إلغاء المتابعة':u.requested?'تم إرسال الطلب':'متابعة'}</button><button class="btn ghost sm" id="rp2">تبليغ</button><button class="btn ghost sm" id="msg2">مراسلة</button></div>`}</div></div><div class="mut" style="margin:0 16px">المنشورات</div><div id="ps"></div>`;
+ if($('#bk'))$('#bk').onclick=()=>{uview=null;shell()};
+ if(mine){$('#lo').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};$('#pr').onclick=()=>legal('privacy');$('#tm').onclick=()=>legal('terms');$('#ed').onclick=()=>editPage(u);$('#fr2').onclick=()=>friendsPage();$('#stg').onclick=()=>settingsPage()}
+ else{$('#fl').onclick=guard(async()=>{await DB.follow(me,{id,following:u.iFollow,requested:u.requested,is_private:u.is_private});meP=null;shell()});$('#rp2').onclick=guard(async()=>{if(confirm('تبليغ عن هذا الحساب؟')){await DB.reportUser(me,id);toast('تم التبليغ، شكراً')}});$('#msg2').onclick=()=>chatPage(id)}
+ if(locked){$('#ps').innerHTML='<div class="card center mut">🔒 حساب خاص — تابع الحساب عشان تشوف المنشورات</div>';return}
+ await feed(id,$('#ps'))}
+async function chatsPage(){const list=await DB.chatList(me);const m=$('#main');
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name" style="margin-bottom:4px">المحادثات</div>${list.length?list.map(c=>`<div class="row chatrow" data-p="${c.peer}" style="margin-top:10px;cursor:pointer"><div style="position:relative">${av(c.username,c.avatar)}${OL.has(c.peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(c.username)} ${c.muted?'🔕':''}</div><div class="mut">${c.mine?'أنت: ':''}${esc(c.last||'')}</div></div><div class="mut small">${ago(c.at)}</div></div>`).join(''):'<div class="mut center" style="padding:16px">لا محادثات بعد — ابدأ من صفحة صاحبك</div>'}</div>`;
+ $('#bk').onclick=()=>shell();
+ m.querySelectorAll('.chatrow').forEach(r=>r.onclick=()=>{chatPeer=r.dataset.p;chatPage(r.dataset.p)})}
+
+async function chatPage(peer){chatPeer=peer;const u=await DB.profile(me,peer);const ms=await DB.chat(me,peer);await DB.markRead(me,peer);const muted=await DB.muted(me,peer);const m=$('#main');
+ m.innerHTML=`<div class="card" style="padding:10px 14px"><div class="row"><button class="btn ghost sm" id="bk">→</button><div style="position:relative">${av(u.username,u.avatar)}${OL.has(peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(u.full_name||u.username)}</div><div class="mut" id="tstate">${OL.has(peer)?'<span class="onl">● متصل الآن</span>':at(u.username)}</div></div><button class="btn ghost sm" id="msr">🔍</button><button class="btn ghost sm" id="mute">${muted?'🔕':'🔔'}</button></div>
+ <div id="srch" style="display:none;margin-top:8px"><input id="sq" placeholder="ابحث في المحادثة"></div></div>
+ <div class="msgs" id="msgs">${ms.length?ms.map(bubble).join(''):'<div class="mut center" style="padding:16px">ابدأ المحادثة 👋</div>'}</div>
+ <div class="card row" style="padding:8px 10px;position:sticky;bottom:74px"><button class="btn ghost sm" id="pic">📷</button><button class="btn ghost sm" id="mic">🎤</button><input id="tx" placeholder="اكتب رسالة..." style="margin:0"><button class="btn sm" id="snd">➤</button></div>
+ <input type="file" id="fi" accept="image/*" style="display:none">`;
+ const sc=()=>{const el=$('#msgs');if(el)el.scrollTop=el.scrollHeight};
+ $('#bk').onclick=()=>{chatPeer=null;chatsPage()};
+ $('#msr').onclick=()=>{const s=$('#srch');s.style.display=s.style.display=='none'?'block':'none';if(s.style.display=='block')$('#sq').focus()};
+ $('#sq').oninput=guard(async()=>{const q=$('#sq').value.trim();if(!q){$('#msgs').innerHTML=ms.map(bubble).join('');return}const r=await DB.searchMsgs(me,peer,q);$('#msgs').innerHTML=r.length?r.map(x=>`<div class="b ${x.mine?'mine':'them'}">${esc(x.body)}<div class="bt">${ago(x.at)}</div></div>`).join(''):'<div class="mut center" style="padding:14px">مفيش نتايج</div>'});
+ $('#mute').onclick=guard(async()=>{const on=!muted;await DB.mute(me,peer,on);toast(on?'تم كتم المحادثة':'تم إلغاء الكتم');chatPage(peer)});
+ $('#pic').onclick=()=>$('#fi').click();
+ let rec=null,chunks=[],t0=0;
+ $('#mic').onclick=guard(async()=>{
+  if(rec&&rec.state=='recording'){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder)throw Error('التسجيل الصوتي مش مدعوم في المتصفح ده');
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];rec=new MediaRecorder(st);
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=guard(async()=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}const dur=(Date.now()-t0)/1000;const b=new Blob(chunks,{type:(rec&&rec.mimeType)||'audio/webm'});rec=null;const mb=$('#mic');if(mb)mb.textContent='🎤';toast('جاري رفع الرسالة الصوتية...');await DB.sendVoice(me,peer,b,dur);chatPage(peer)});
+  rec.start();t0=Date.now();$('#mic').textContent='⏹';toast('بنسجل... دوس ⏹ عشان توقف وتبعت')});
+ $('#fi').onchange=guard(async()=>{const f=$('#fi').files[0];if(!f)return;toast('جاري الرفع...');const url=await DB.upload(me,f);await DB.send(me,peer,'',url);chatPage(peer)});
+ const snd=guard(async()=>{const t=$('#tx').value.trim();if(!t)return;if(BAD.test(t))throw Error('النص مخالف للقواعد');$('#tx').value='';await DB.send(me,peer,t);chatPage(peer)});
+ $('#snd').onclick=snd;$('#tx').onkeydown=e=>{if(e.key=='Enter')snd()};
+ $('#msgs').onclick=guard(async e=>{const d=e.target.closest('[data-del]');if(!d)return;if(confirm('تحذف الرسالة؟')){await DB.delMsg({id:d.dataset.del});chatPage(peer)}});
+ if(DB.mode=='live'){try{if(typingCh&&typingCh.unsubscribe)typingCh.unsubscribe();const{data,ch}=await DB.typingChannel(me,peer,()=>{const t=$('#tstate');if(t)t.innerHTML='<span class="onl">بيكتب...</span>';setTimeout(()=>{const t2=$('#tstate');if(t2)t2.innerHTML=OL.has(peer)?'<span class="onl">● متصل الآن</span>':at(u.username)},2500)});typingCh=ch;$('#tx').oninput=()=>DB.typingSend(me,peer)}catch(e){}}
+ sc()}
+function bubble(x){return `<div class="b ${x.mine?'mine':'them'}">${x.deleted?'<i class="mut">رسالة محذوفة</i>':(x.audio?`<audio controls preload="metadata" src="${esc(x.audio)}" style="width:210px;max-width:100%;display:block"></audio>${x.adur?`<div class="mut small" style="margin-top:4px">🎤 ${x.adur} ثانية</div>`:''}`:(x.image?`<img src="${esc(x.image)}" style="width:100%;border-radius:12px;display:block">`:'')+(x.body?esc(x.body):''))}<div class="bt">${ago(x.at)}${x.mine?(x.read_at?' ✓✓':' ✓'):''}${x.mine&&!x.deleted?` <span data-del="${x.id}" style="cursor:pointer;opacity:.6">✕</span>`:''}</div></div>`}
+
+async function friendsPage(view){view=view||'all';const m=$('#main');m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="tabs"><button class="btn ${view=='all'?'':'ghost'} sm" id="fa">كل الأصدقاء</button><button class="btn ${view=='req'?'':'ghost'} sm" id="frq">طلبات الصداقة</button></div><div id="fl2"></div></div>`;
+ $('#bk').onclick=()=>shell();$('#fa').onclick=()=>friendsPage('all');$('#frq').onclick=()=>friendsPage('req');
+ if(view=='all'){const fs=await DB.friends(me);$('#fl2').innerHTML=fs.length?fs.map(u=>`<div class="row" style="margin-top:10px"><div class="row sp" data-a="u" data-u="${u.id}" style="cursor:pointer"><div style="position:relative">${av(u.username,u.avatar)}${OL.has(u.id)?'<i class="dot"></i>':''}</div><div><div class="name">${esc(u.full_name||u.username)}</div><div class="mut">${at(u.username)}</div></div></div><button class="btn sm" data-a="m" data-u="${u.id}">مراسلة</button></div>`).join(''):'<div class="mut center" style="padding:14px">لا أصدقاء بعد — الأصدقاء هم اللي بتابعهم وبتابعوك</div>';
+  $('#fl2').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a=='u'){uview=b.dataset.u;shell()}else {chatPage(b.dataset.u)}}}
+ else{const rs=await DB.requests(me);$('#fl2').innerHTML=rs.length?rs.map(u=>`<div class="row" style="margin-top:10px"><div class="row sp">${av(u.username,u.avatar)}<div><div class="name">${esc(u.full_name||u.username)}</div><div class="mut">${at(u.username)} · ${ago(u.at)}</div></div></div><button class="btn sm" data-a="ok" data-u="${u.id}">قبول</button><button class="btn ghost sm" data-a="no" data-u="${u.id}">رفض</button></div>`).join(''):'<div class="mut center" style="padding:14px">لا طلبات جديدة</div>';
+  $('#fl2').onclick=guard(async e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a=='ok')await DB.acceptReq(me,b.dataset.u);else await DB.declineReq(me,b.dataset.u);friendsPage('req')})}}
+async function adminPage(){const m=$('#main');const rs=await DB.reports(me).catch(()=>[]);
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div>
+ <div class="card"><div class="name center" style="margin-bottom:6px">لوحة الأدمن</div>
+ <div class="pr"><span>تبليغات مفتوحة</span><b>${rs.length}</b></div>
+ <button class="btn ghost" id="cln" style="width:100%;margin-top:10px">تنضيف صور الستوري المنتهية</button>
+ <p class="small" style="margin-top:8px">بيمسح الصور المنتهية من التخزين مع صفوفها.</p></div>
+ <div class="card"><div class="name" style="margin-bottom:4px">التبليغات</div>
+ ${rs.length?rs.map(r=>`<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><div class="sp"><div class="name">${r.post_id?'منشور #'+r.post_id:'حساب'}</div><div class="mut small">${esc(r.reason||'مخالف')} · ${ago(r.created_at)}</div></div>
+  ${r.reported_user?`<button class="btn ghost sm" data-a="ban" data-u="${r.reported_user}">حظر</button>`:''}
+  ${r.post_id?`<button class="btn ghost sm" data-a="delp" data-p="${r.post_id}">حذف المنشور</button>`:''}
+  <button class="btn ghost sm" data-a="ign" data-r="${r.id}">تجاهل</button></div>`).join(''):'<div class="mut" style="margin-top:8px">مفيش تبليغات</div>'}</div>`;
+ $('#bk').onclick=()=>settingsPage();
+ $('#cln').onclick=guard(async()=>{toast('جاري التنضيف...');const n=await DB.cleanupStories(me);toast(n?('اتنضف '+n+' ستوري'):'مفيش ستوري منتهية');adminPage()});
+ m.querySelectorAll('[data-a]').forEach(b=>b.onclick=guard(async()=>{const a=b.dataset.a;
+  if(a=='ban'){if(!confirm('تحظر الحساب؟'))return;await DB.ban(me,b.dataset.u,true);toast('تم الحظر');adminPage()}
+  else if(a=='delp'){if(!confirm('تحذف المنشور؟'))return;await DB.adminDelPost(me,b.dataset.p);toast('اتحذف');adminPage()}
+  else if(a=='ign'){await DB.adminDelReport(me,b.dataset.r);adminPage()}}))}
+async function notifPage(){const m=$('#main');const pr=await DB.notifPrefs(me);
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name center" style="margin-bottom:6px">إعدادات الإشعارات</div>
+ ${[['likes','الإعجابات'],['comments','التعليقات والردود'],['follows','المتابعات وطلبات الصداقة'],['mentions','المنشن']].map(([k,l])=>`<div class="pr"><span>${l}</span><input type="checkbox" data-k="${k}" style="width:22px;margin:0" ${pr[k]!==false?'checked':''}></div>`).join('')}
+ <button class="btn" id="sv3" style="width:100%;margin-top:12px">حفظ</button><p class="small" style="margin-top:8px">لو قفلت نوع، مش هيوصلك إشعار منه.</p></div>`;
+ $('#bk').onclick=()=>settingsPage();
+ $('#sv3').onclick=guard(async()=>{const d={};m.querySelectorAll('[data-k]').forEach(c=>d[c.dataset.k]=c.checked);await DB.saveNotifPrefs(me,d);toast('تم الحفظ')})}
+function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card" style="padding:6px 14px">
+ ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
+ <div class="card center"><button class="btn ghost" id="lo2">تسجيل الخروج</button></div><div class="card"><div class="name" style="color:var(--red)">حذف الحساب</div><p class="small">ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا. مفيش رجوع.</p><button class="btn ghost" id="delacc" style="width:100%;color:var(--red);border-color:var(--red)">حذف الحساب نهائيًا</button></div>`;
+ $('#bk').onclick=()=>shell();$('#lo2').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
+ $('#delacc').onclick=guard(async()=>{const w=prompt('اكتب كلمة: حذف');if(w!=='حذف')return;toast('جاري حذف الحساب...');await DB.deleteAccount(me);me=null;meP=null;toast('اتحذف الحساب');auth()});
+ m.querySelectorAll('.srow').forEach(r=>r.onclick=guard(async()=>{const k=r.dataset.k;
+  if(k=='edit'){const u=await DB.profile(me,me.id);editPage(u)}
+  else if(k=='priv')privacyPage();
+  else if(k=='adm')adminPage();
+  else if(k=='not')notifPage();
+  else if(k=='look'){const on=document.documentElement.dataset.theme=='light';document.documentElement.dataset.theme=on?'':'light';localStorage.setItem('t2_theme',on?'':'light');toast(on?'الوضع الليلي اتقفل':'الوضع النهاري اتفعل')}
+  else if(k=='bio'){if(bioOn(me.id)){await bioDisable();toast('الفتح السريع اتقفل')}else{await bioEnable();toast('اتفعّل: هتقدر تفتح بالبصمة أو الوش')}}
+  else if(k=='lang')toast('العربية');
+  else toast('قريباً')}))}
+async function privacyPage(){const m=$('#main');const bl=await DB.blockedList(me);
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name center" style="margin-bottom:6px">الخصوصية والأمان</div>
+ <div class="pr"><span>من يمكنه رؤية منشوراتك؟</span><select id="pp"><option value="all">الجميع</option><option value="friends">أصدقائي</option></select></div>
+ <div class="pr"><span>من يمكنه مراسلتك؟</span><select id="mp"><option value="all">الجميع</option><option value="friends">أصدقائي</option></select></div>
+ <div class="pr"><span>حساب خاص (موافقة على طلبات المتابعة)</span><input type="checkbox" id="pv2" style="width:22px;margin:0"></div>
+ <div class="pr"><span>إخفاء حالة الاتصال (متصل الآن)</span><input type="checkbox" id="so2" style="width:22px;margin:0"></div>
+ <button class="btn" id="sv2" style="width:100%;margin-top:12px">حفظ</button></div>
+ <div class="card"><div class="name">تغيير كلمة السر</div><div class="field">${I.lock}<input id="np" type="password" placeholder="كلمة سر جديدة (6 حروف على الأقل)" dir="ltr"></div><button class="btn sm" id="cpw" style="margin-top:10px">تغيير</button></div>
+ <div class="card"><div class="name">المحظورون</div>${bl.length?bl.map(u=>`<div class="row" style="margin-top:8px">${av(u.username,u.avatar)}<div class="sp name">${esc(u.username)}</div><button class="btn ghost sm" data-u="${u.id}">إلغاء الحظر</button></div>`).join(''):'<div class="mut" style="margin-top:8px">لا محظورين</div>'}</div>`;
+ $('#bk').onclick=()=>settingsPage();$('#pp').value=me.posts_privacy||'all';$('#mp').value=me.msg_privacy||'all';$('#pv2').checked=!!me.is_private;$('#so2').checked=me.show_online!==false;
+ $('#sv2').onclick=guard(async()=>{const d={is_private:$('#pv2').checked,show_online:$('#so2').checked,posts_privacy:$('#pp').value,msg_privacy:$('#mp').value};await DB.saveSettings(me,d);Object.assign(me,d);toast('تم الحفظ')});
+ $('#cpw').onclick=guard(async()=>{const p=$('#np').value;if(p.length<6)throw Error('كلمة السر قصيرة');await DB.setPw(p);$('#np').value='';toast('تم تغيير كلمة السر')});
+ m.querySelectorAll('[data-u]').forEach(b=>b.onclick=guard(async()=>{await DB.unblock(me,b.dataset.u);privacyPage()}))}
+function editPage(u){let av2=null,cv=null;$('#main').innerHTML=`<div class="card"><div class="name">تعديل الحساب</div><input id="fn2" value="${esc(u.full_name||'')}" maxlength="60" placeholder="الاسم الكامل"><input id="un" value="${esc(u.username)}" maxlength="20"><textarea id="bio" maxlength="200" placeholder="نبذة عنك">${esc(u.bio||'')}</textarea>
+<div class="row" style="margin-top:10px"><label class="btn ghost sm">صورة الحساب<input id="pf" type="file" accept="image/*" hidden></label><label class="btn ghost sm">صورة الغلاف<input id="cf" type="file" accept="image/*" hidden></label></div>
+<div class="row" style="margin-top:14px"><div class="sp">السماح بالتعليقات على منشوراتي</div><input type="checkbox" id="ac" style="width:24px;margin:0" ${u.allow_comments!==false?'checked':''}></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="sv">حفظ</button><button class="btn ghost" id="cn">إلغاء</button></div></div>`;
+ $('#pf').onchange=guard(async e=>{av2=await DB.upload(me,e.target.files[0]);toast('تم اختيار الصورة')});$('#cf').onchange=guard(async e=>{cv=await DB.upload(me,e.target.files[0]);toast('تم اختيار الغلاف')});
+ $('#cn').onclick=()=>shell();$('#sv').onclick=guard(async()=>{const n=$('#un').value.trim();if(!/^[\w\u0600-\u06FF]{3,20}$/.test(n))throw Error('اسم المستخدم 3-20 حرف بدون مسافات');await DB.saveProfile(me,{username:n,full_name:$('#fn2').value.trim(),bio:$('#bio').value,allow_comments:$('#ac').checked,avatar:av2,cover:cv});me=await DB.me();meP=null;toast('تم الحفظ');shell()})}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
