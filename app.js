@@ -421,7 +421,7 @@ async function pageView(id){
  const m=$('#main');m.innerHTML='<div class="card center mut">جاري التحميل...</div>';
  let p;try{p=await DB.page(me,id)}catch(e){m.innerHTML='<div class="card center mut">الصفحة مش موجودة</div>';return}
  m.innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div class="mcover"${p.cover?` style="background-image:url('${esc(p.cover)}')"`:''}></div>
- <div style="padding:12px 14px"><div class="row">${p.avatar?`<img class="av big" src="${esc(p.avatar)}" style="object-fit:cover">`:av(p.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(p.name)}</div><div class="mut small">${esc(p.category||'صفحة')} · بيديرها ${esc(p.owner_name||'')}</div></div>
+ <div style="padding:12px 14px"><div class="row">${p.avatar?`<img class="av big" src="${esc(p.avatar)}" style="object-fit:cover">`:av(p.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(p.name)}${p.is_verified?' <span class="vb">✔</span>':''}</div><div class="mut small">${esc(p.category||'صفحة')} · بيديرها ${esc(p.owner_name||'')}</div></div>
  ${p.isOwner?`<button class="btn ghost sm" id="pdel">حذف</button>`:`<button class="btn sm" id="pf">${p.following?'إلغاء المتابعة':'متابعة'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${p.followers||0}</b>متابع</div><div><b>${p.posts||0}</b>منشور</div></div>
  ${p.bio?`<div class="post-txt" style="margin-top:8px">${esc(p.bio)}</div>`:''}
