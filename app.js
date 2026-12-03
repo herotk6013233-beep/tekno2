@@ -106,7 +106,7 @@ addEventListener('offline',()=>offbar(true));
 addEventListener('online',()=>{offbar(false);toast('رجع الاتصال ✅')});
 addEventListener('unhandledrejection',e=>{const m=e&&e.reason&&e.reason.message;if(m&&!/AbortError|Failed to fetch/i.test(m))toast(m)});
 async function boot(){if(!navigator.onLine)offbar(true);if(new URLSearchParams(location.search).get('theme')=='light'||localStorage.getItem('t2_theme')=='light')document.documentElement.dataset.theme='light';
- splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h=='pages')pagesPage();else if(h.startsWith('page='))pageView(+h.slice(5));else if(h=='groups')groupsPage();else if(h.startsWith('group='))groupView(+h.slice(6));else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
+ splash();me=await DB.me();try{const q=new URLSearchParams(location.search).get('ref');if(q)localStorage.setItem('t2_ref',q.trim().toUpperCase());const rc=localStorage.getItem('t2_ref');if(me&&rc&&!me.referred_by){const r=await sb.from('profiles').select('id').eq('invite_code',rc).maybeSingle();if(r&&r.data&&r.data.id!==me.id){await sb.from('profiles').update({referred_by:r.data.id}).eq('id',me.id);localStorage.removeItem('t2_ref')}}}catch(e){}if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h=='pages')pagesPage();else if(h.startsWith('page='))pageView(+h.slice(5));else if(h=='groups')groupsPage();else if(h.startsWith('group='))groupView(+h.slice(6));else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
 function head(t,back){return`<header>${back?'<button class="btn ghost sm" id="bk">→</button>':''}<div class="logo">${t||'تكنو 2'}</div><div class="mut">${me?'@'+esc(me.username):''}</div></header>`}
 function auth(mode='login',err=''){A.innerHTML=`<div class="hero"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"></div>
 <div class="card"><div class="tabs"><button class="btn ${mode=='login'?'':'ghost'} sm" id="m1">${I.login}دخول</button><button class="btn ${mode=='signup'?'':'ghost'} sm" id="m2">${I.plus}حساب جديد</button></div>
@@ -350,6 +350,21 @@ async function notifPage(){const m=$('#main');const pr=await DB.notifPrefs(me);
  <button class="btn" id="sv3" style="width:100%;margin-top:12px">حفظ</button><p class="small" style="margin-top:8px">لو قفلت نوع، مش هيوصلك إشعار منه.</p></div>`;
  $('#bk').onclick=()=>settingsPage();
  $('#sv3').onclick=guard(async()=>{const d={};m.querySelectorAll('[data-k]').forEach(c=>d[c.dataset.k]=c.checked);await DB.saveNotifPrefs(me,d);toast('تم الحفظ')})}
+async function invitePage(){const code=await DB.myInvite(me).catch(()=>'');const s=await DB.referralStats(me).catch(()=>null);const link=location.origin+location.pathname+'?ref='+(code||'');const m=$('#main');
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div>
+ <div class="card"><div class="name">دعوة أصدقاء</div><p class="small mut">كل حساب يدخل بلينك ويعمل نشاط بيحسبلك. لما توصل 20 دعوة نشطة بيجيلك التوثيق تلقائيًا.</p>
+ <div class="pr"><span>الكود</span><b>${esc(code||'-')}</b></div>
+ <input id="ivl" value="${esc(link)}" readonly style="margin-top:8px">
+ <button class="btn" id="ivc" style="width:100%;margin-top:8px">نسخ اللينك</button>
+ ${s?`<div class="pr" style="margin-top:12px"><span>دعوات نشطة</span><b>${s.active} / 20</b></div>
+ <div class="pr"><span>حسابات دخلت بلينك</span><b>${s.total}</b></div>
+ <div class="pr"><span>منشوراتك</span><b>${s.posts}</b></div>
+ <div class="pr"><span>عمر الحساب</span><b>${s.days} يوم</b></div>`:''}
+ <p class="small mut" style="margin-top:10px">الدعوة بتتحسب نشطة لما الحساب يعمل منشورين على الأقل ويكمل 3 أيام. شرطك للتوثيق: 14 يوم على الأقل، 5 منشورات، 20 دعوة نشطة، ومفيش تبليغات مفتوحة.</p>
+ ${s&&s.verified?'<p class="small" style="color:var(--cy)">حسابك موثّق ✔</p>':''}</div>`;
+ $('#bk').onclick=()=>settingsPage();
+ $('#ivc').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('تم نسخ الرابط')}catch(e){toast('انسخ اللينك يدويًا')}};
+ if(s&&s.eligible&&!s.verified){try{await DB.setVerified(me.id,true);me.is_verified=true;toast('مبروك! حسابك اتوثّق ✔');invitePage()}catch(e){}}}
 async function verifyPage(){const r=await DB.myVerifyReq(me).catch(()=>null);const m=$('#main');
  m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div>
  <div class="card"><div class="name">طلب توثيق</div><p class="small mut">التوثيق مجاني بالكامل. اكتب سبب الطلب والأدمن هيراجعه.</p>
@@ -359,7 +374,7 @@ async function verifyPage(){const r=await DB.myVerifyReq(me).catch(()=>null);con
  $('#bk').onclick=()=>settingsPage();
  $('#vrs').onclick=guard(async()=>{const t=$('#vr').value.trim();if(t.length<10)return ($('#verr')||{}).textContent='اكتب 10 حروف على الأقل';await DB.requestVerify(me,'profile',t);toast('تم إرسال الطلب ✅');verifyPage()})}
 function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card" style="padding:6px 14px">
- ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['طلب توثيق','vfy'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
+ ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['طلب توثيق','vfy'],['دعوة أصدقاء','inv'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
  <div class="card center"><button class="btn ghost" id="lo2">تسجيل الخروج</button></div><div class="card"><div class="name" style="color:var(--red)">حذف الحساب</div><p class="small">ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا. مفيش رجوع.</p><button class="btn ghost" id="delacc" style="width:100%;color:var(--red);border-color:var(--red)">حذف الحساب نهائيًا</button></div>`;
  $('#bk').onclick=()=>shell();$('#lo2').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
  $('#delacc').onclick=guard(async()=>{const w=prompt('اكتب كلمة: حذف');if(w!=='حذف')return;toast('جاري حذف الحساب...');await DB.deleteAccount(me);me=null;meP=null;toast('اتحذف الحساب');auth()});
@@ -368,6 +383,7 @@ function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 
   else if(k=='priv')privacyPage();
   else if(k=='adm')adminPage();
   else if(k=='vfy')verifyPage();
+  else if(k=='inv')invitePage();
   else if(k=='not')notifPage();
   else if(k=='look'){const on=document.documentElement.dataset.theme=='light';document.documentElement.dataset.theme=on?'':'light';localStorage.setItem('t2_theme',on?'':'light');toast(on?'الوضع الليلي اتقفل':'الوضع النهاري اتفعل')}
   else if(k=='bio'){if(bioOn(me.id)){await bioDisable();toast('الفتح السريع اتقفل')}else{await bioEnable();toast('اتفعّل: هتقدر تفتح بالبصمة أو الوش')}}
