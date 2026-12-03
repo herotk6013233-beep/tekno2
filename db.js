@@ -23,6 +23,13 @@ const DB=LIVE?{
  async edit(p,body){await sb.from('posts').update({body,edited:true}).eq('id',p.id)},
  async del(p){await sb.from('posts').delete().eq('id',p.id)},
  async like(me,p){if(p.likes.includes(me.id))await sb.from('likes').delete().match({post_id:p.id,user_id:me.id});else{await sb.from('likes').upsert({post_id:p.id,user_id:me.id},{ignoreDuplicates:true});if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:'like',post_id:p.id})}},
+ async pageView(me,pageId){if(!me||!pageId)return;try{await sb.from('page_views').upsert({page_id:pageId,user_id:me.id},{ignoreDuplicates:true})}catch(e){}},
+ async pageStats(me,pageId){const q=(t,c,v)=>sb.from(t).select('*',{count:'exact',head:true}).eq(c,v);
+  const[fo,po]=await Promise.all([q('page_followers','page_id',pageId),q('page_posts','page_id',pageId)]);
+  const[vs,pp]=await Promise.all([sb.from('page_views').select('created_at').eq('page_id',pageId).limit(5000),sb.from('page_posts').select('id,body,created_at').eq('page_id',pageId).order('created_at',{ascending:false}).limit(5)]);
+  const days=[];for(let i=13;i>=0;i--)days.push({d:new Date(Date.now()-i*864e5).toISOString().slice(0,10),v:0});
+  (vs.data||[]).forEach(x=>{const dd=String(x.created_at||'').slice(0,10);const e=days.find(y=>y.d===dd);if(e)e.v++});
+  return{followers:fo.count||0,posts:po.count||0,views:(vs.data||[]).length,days,recent:(pp.data||[]).map(x=>({id:x.id,body:(x.body||'').slice(0,70)}))}},
  async requestVerify(me,kind,reason,pageId){const{error}=await sb.from('verify_requests').insert({user_id:me.id,kind:kind||'profile',page_id:pageId||null,reason:String(reason||'').slice(0,500)});if(error)throw Error('تعذر إرسال الطلب')},
  async myVerifyReq(me){const{data}=await sb.from('verify_requests').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(1);return(data||[])[0]||null},
  async verifyReqs(){const{data}=await sb.from('verify_requests').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(50);const rows=data||[];const ids=[...new Set(rows.map(r=>r.user_id))];let us={};if(ids.length){const{data:ps}=await sb.from('profiles').select('id,username').in('id',ids);(ps||[]).forEach(x=>us[x.id]=x.username)}return rows.map(r=>({id:r.id,user_id:r.user_id,username:us[r.user_id]||'',reason:r.reason,at:r.created_at}))},
@@ -174,6 +181,9 @@ const DB=LIVE?{
  async del(p){L.set('posts',L.get('posts',[]).filter(x=>x.id!==p.id))},
  async _n(to,a,kind){if(to===a.id)return;const pr=L.get('nprefs',null);if(pr){if((kind=='like'||kind=='vlike')&&pr.likes===false)return;if((kind=='comment'||kind=='reply'||kind=='vcomment')&&pr.comments===false)return;if((kind=='follow'||kind=='follow_req'||kind=='follow_accept')&&pr.follows===false)return;if(kind=='mention'&&pr.mentions===false)return;}const n=L.get('notifs',[]);n.push({to,kind,u:a.username,seen:false,at:now()});L.set('notifs',n)},
  async like(me,p){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const i=q.likes.indexOf(me.id);if(i>=0)q.likes.splice(i,1);else{q.likes.push(me.id);await this._n(q.user_id,me,'like')}L.set('posts',ps)},
+ async pageView(me,pageId){const pv=L.get('pviews',[]);if(!pv.some(x=>x[0]===pageId&&x[1]===me.id)){pv.push([pageId,me.id,now()]);L.set('pviews',pv)}},
+ async pageStats(me,pageId){const pf=L.get('pfollows',[]),pp=L.get('pposts',[]).filter(x=>x.page_id===pageId);const days=[];for(let i=13;i>=0;i--)days.push({d:new Date(Date.now()-i*864e5).toISOString().slice(0,10),v:0});
+  return{followers:pf.filter(x=>x[0]===pageId).length,posts:pp.length,views:L.get('pviews',[]).filter(x=>x[0]===pageId).length,days,recent:pp.slice(-5).reverse().map(x=>({id:x.id,body:(x.body||'').slice(0,70)}))}},
  async requestVerify(me,kind,reason){const r=L.get('vreq',[]);r.push({id:Date.now(),user_id:me.id,reason,status:'pending',at:now()});L.set('vreq',r)},
  async myVerifyReq(me){return (L.get('vreq',[]).filter(x=>x.user_id===me.id).pop())||null},
  async verifyReqs(){return L.get('vreq',[]).filter(x=>x.status==='pending')},
