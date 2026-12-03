@@ -124,7 +124,7 @@ const EN={
 'حسابي':'Profile'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
-function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt/.test(String(p.className||'')))return true}return false}
+function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
 function applyLang(root){
   var en=lang()==='en';
   document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar';
@@ -137,7 +137,9 @@ function applyLang(root){
     if(!en)continue;
     if(skip(p))continue;
     var key=n.nodeValue.trim(),e=EN[key];
-    if(e)n.nodeValue=n.nodeValue.replace(key,e);
+    if(e){n.nodeValue=n.nodeValue.replace(key,e);continue}
+    var PH=[['منذ ',''],[' د','d'],[' س','h'],['مشاركة','Share'],['متابع ','follower ']];
+    for(var z=0;z<PH.length;z++){if(n.nodeValue.indexOf(PH[z][0])>=0)n.nodeValue=n.nodeValue.split(PH[z][0]).join(PH[z][1])}
   }
   if(en&&root.querySelectorAll)root.querySelectorAll('[placeholder],[title]').forEach(function(el){
     ['placeholder','title'].forEach(function(a){var v=el.getAttribute(a);if(v&&EN[v.trim()])el.setAttribute(a,EN[v.trim()])});
