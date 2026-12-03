@@ -286,9 +286,12 @@ async function userPage(id,mine){const u=await DB.profile(me,id),m=$('#main');co
  else{$('#fl').onclick=guard(async()=>{await DB.follow(me,{id,following:u.iFollow,requested:u.requested,is_private:u.is_private});meP=null;shell()});$('#rp2').onclick=guard(async()=>{if(confirm('تبليغ عن هذا الحساب؟')){await DB.reportUser(me,id);toast('تم التبليغ، شكراً')}});$('#msg2').onclick=()=>chatPage(id)}
  if(locked){$('#ps').innerHTML='<div class="card center mut">🔒 حساب خاص — تابع الحساب عشان تشوف المنشورات</div>';return}
  await feed(id,$('#ps'))}
-async function chatsPage(){const list=await DB.chatList(me);const m=$('#main');
+async function chatsPage(){const list=await DB.chatList(me);const th=await DB.myThreads(me).catch(()=>[]);const m=$('#main');
  m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="row"><div class="name" style="margin-bottom:4px">المحادثات</div><div class="sp"></div><button class="btn sm" id="nchat">✏️ محادثة جديدة</button></div>${list.length?list.map(c=>`<div class="row chatrow" data-p="${c.peer}" style="margin-top:10px;cursor:pointer"><div style="position:relative">${av(c.username,c.avatar)}${OL.has(c.peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(c.username)} ${c.muted?'🔕':''}</div><div class="mut">${c.mine?'أنت: ':''}${esc(c.last||'')}</div></div><div class="mut small">${ago(c.at)}</div></div>`).join(''):`<div class="center" style="padding:18px 8px"><div style="font-size:42px;line-height:1">💬</div><div class="name" style="margin-top:8px">مفيش محادثات لسه</div><div class="mut" style="margin-top:6px;max-width:260px;margin-inline:auto">دوّر على صاحبك باسمه وابعتله أول رسالة — كل محادثاتك هتظهر هنا.</div><button class="btn" id="nchat2" style="margin-top:14px">✏️ ابدأ محادثة</button></div>`}</div>`;
  $('#bk').onclick=()=>shell();
+ m.querySelector('.card').insertAdjacentHTML('afterend',`<div class="card"><div class="row"><div class="name">المجموعات</div><div class="sp"></div><button class="btn sm" id="nth">👥 مجموعة جديدة</button></div>${th.length?th.map(t=>`<div class="row chatrow" data-t="${t.id}" style="margin-top:10px;cursor:pointer"><div class="av">👥</div><div class="sp"><div class="name">${esc(t.name)}</div><div class="mut">${esc((t.last||'').slice(0,40)||'مجموعة جديدة')}</div></div><div class="mut small">${ago(t.at)}</div></div>`).join(''):'<div class="mut center" style="padding:12px">مفيش مجموعات لسه — اعمل مجموعة وابدأ كلام مع أصحابك</div>'}</div>`);
+ const nth=$('#nth');if(nth)nth.onclick=()=>newThread();
+ m.querySelectorAll('.chatrow[data-t]').forEach(r=>r.onclick=()=>threadPage(r.dataset.t));
  const open=()=>newChat();
  const a=$('#nchat'),b2=$('#nchat2');if(a)a.onclick=open;if(b2)b2.onclick=open;
  m.querySelectorAll('.chatrow').forEach(r=>r.onclick=()=>{chatPeer=r.dataset.p;chatPage(r.dataset.p)})}
@@ -303,6 +306,26 @@ async function newChat(){const wrap=document.createElement('div');wrap.className
  await render('');
  let t=null;wrap.querySelector('#ncq').oninput=ev=>{clearTimeout(t);const q=ev.target.value.trim();t=setTimeout(()=>render(q),300)};
  box.onclick=ev=>{const b=ev.target.closest('[data-go]');if(!b)return;wrap.remove();chatPeer=b.dataset.go;chatPage(b.dataset.go)}}
+
+async function threadPage(id){const ms=await DB.threadMsgs(me,id);const mb=await DB.threadMembers(id).catch(()=>[]);const th=(await DB.myThreads(me).catch(()=>[])).find(x=>String(x.id)===String(id))||{name:'مجموعة'};
+ const m=$('#main');
+ m.innerHTML=`<div class="card" style="padding:10px 14px"><div class="row"><button class="btn ghost sm" id="tbk">→</button><div class="av">👥</div><div class="sp"><div class="name">${esc(th.name)}</div><div class="mut">${mb.length} أعضاء · ${esc(mb.map(u=>u.username).slice(0,3).join(' · '))}</div></div></div></div><div class="card"><div id="tmsgs">${ms.length?ms.map(bubble).join(''):'<div class="mut center" style="padding:14px">مفيش رسائل — ابدأ الكلام</div>'}</div><div class="row" style="margin-top:10px"><input id="tq" placeholder="اكتب رسالة..." style="flex:1"><button class="btn sm" id="ts">➤</button></div></div>`;
+ $('#tbk').onclick=()=>chatsPage();
+ const send=guard(async()=>{const v=$('#tq').value.trim();if(!v)return;await DB.sendThread(me,id,v);threadPage(id)});
+ $('#ts').onclick=send;$('#tq').onkeydown=e=>{if(e.key==='Enter')send()}}
+
+async function newThread(){const wrap=document.createElement('div');wrap.className='sheetPop';
+ wrap.innerHTML=`<div class="row"><div class="name">مجموعة جديدة</div><div class="sp"></div><button class="btn ghost sm" id="ntc">✕</button></div><input id="ntn" placeholder="اسم المجموعة" style="margin-top:10px"><input id="ntq" placeholder="ابحث عن أشخاص" style="margin-top:8px"><div id="ntr" style="margin-top:10px"><div class="mut center" style="padding:10px">جاري التحميل...</div></div><button class="btn" id="ntgo" style="margin-top:12px;width:100%">إنشاء المجموعة</button>`;
+ document.body.append(wrap);
+ const picked=new Set();
+ wrap.querySelector('#ntc').onclick=()=>wrap.remove();
+ const box=wrap.querySelector('#ntr');
+ const render=async q=>{box.innerHTML='<div class="mut center" style="padding:10px">جاري التحميل...</div>';let us=[];try{us=await DB.users(me,q)}catch(e){}
+  box.innerHTML=us.map(u=>`<div class="row" data-pk="${u.id}" style="margin-top:6px;cursor:pointer;opacity:${picked.has(u.id)?1:.65}"><div class="av">${esc((u.username||'?')[0].toUpperCase())}</div><div class="sp"><div class="name">${esc(u.full_name||u.username)}</div><div class="mut">${at(u.username)}</div></div><div class="mut">${picked.has(u.id)?'✓':''}</div></div>`).join('')||'<div class="mut center" style="padding:10px">مفيش نتائج</div>'};
+ await render('');
+ box.onclick=ev=>{const r=ev.target.closest('[data-pk]');if(!r)return;const id=r.dataset.pk;if(picked.has(id))picked.delete(id);else picked.add(id);render(wrap.querySelector('#ntq').value.trim())};
+ let t=null;wrap.querySelector('#ntq').oninput=ev=>{clearTimeout(t);const q=ev.target.value.trim();t=setTimeout(()=>render(q),300)};
+ wrap.querySelector('#ntgo').onclick=guard(async()=>{const nm=wrap.querySelector('#ntn').value.trim();if(nm.length<3)return toast('اسم المجموعة 3 حروف على الأقل');if(!picked.size)return toast('اختار حد على الأقل');const id=await DB.createThread(me,nm,[...picked]);wrap.remove();threadPage(id)})}
 
 async function chatPage(peer){chatPeer=peer;const u=await DB.profile(me,peer);const ms=await DB.chat(me,peer);await DB.markRead(me,peer);const muted=await DB.muted(me,peer);const m=$('#main');
  m.innerHTML=`<div class="card" style="padding:10px 14px"><div class="row"><button class="btn ghost sm" id="bk">→</button><div style="position:relative">${av(u.username,u.avatar)}${OL.has(peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(u.full_name||u.username)}</div><div class="mut" id="tstate">${OL.has(peer)?'<span class="onl">● متصل الآن</span>':at(u.username)}</div></div><button class="btn ghost sm" id="msr">🔍</button><button class="btn ghost sm" id="mute">${muted?'🔕':'🔔'}</button></div>
