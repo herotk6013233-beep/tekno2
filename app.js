@@ -261,7 +261,7 @@ async function people(){const uq=new URLSearchParams(location.search).get('q');i
  let t;$('#q').oninput=()=>{clearTimeout(t);t=setTimeout(load,350)};
  $('#q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(t);load()}};
  load()}
-async function notifs(){const ns=await DB.notifs(me);const T={like:'أعجب بمنشورك ❤️',comment:'علّق على منشورك 💬',reply:'رد على تعليقك ↩️',follow:'بدأ يتابعك 👤',follow_req:'طلب يتابعك 📩',follow_accept:'قبل طلب متابعتك ✅',mention:'ذكرك في منشور 🏷️',vlike:'أعجب بفيديوك 🎬',vcomment:'علّق على فيديوك 💬'};
+async function notifs(){const ns=await DB.notifs(me);const T={like:'أعجب بمنشورك ❤️',comment:'علّق على منشورك 💬',reply:'رد على تعليقك ↩️',follow:'بدأ يتابعك 👤',follow_req:'طلب يتابعك 📩',follow_accept:'قبل طلب متابعتك ✅',mention:'ذكرك في منشور 🏷️',vlike:'أعجب بفيديوك 🎬',vcomment:'علّق على فيديوك 💬',gpost:'نشر في مجموعة 📣'};
  $('#main').innerHTML=`<div class="card row" style="padding:10px 14px"><div class="sp name">الإشعارات (${ns.length})</div>${ns.length?'<button class="btn ghost sm" id="ncl">مسح الكل</button>':''}</div>`+(ns.length?ns.map(n=>`<div class="card row" style="${n.seen?'':'border-color:var(--ac)'}">${av(n.u)}<div class="sp"><b>${esc(n.u)}</b> ${T[n.kind]||''}<div class="mut">${ago(n.at)}</div></div></div>`).join(''):'<div class="card center mut">مفيش إشعارات</div>');if($('#ncl'))$('#ncl').onclick=guard(async()=>{if(confirm('تمسح كل الإشعارات؟')){await DB.clearNotifs(me);toast('اتمسحت');notifs()}});await DB.seen(me)}
 async function dashPage(uid){const s=await DB.stats(me,uid||me.id);const mx=Math.max(1,...s.days.map(d=>d.v));const m=$('#main');
  m.innerHTML=`<div class="card"><div class="row"><button class="btn ghost sm" id="dbk">→ رجوع</button><div class="sp name">لوحة المنشئ</div></div>
@@ -534,7 +534,8 @@ async function pageView(id){
  }catch(e){$('#pposts').innerHTML='<div class="card center mut">تعذر تحميل المنشورات</div>'}
 }
 // ===== Groups / forums (feature C) =====
-let groupsQ='';
+let groupsQ='';let groupReplyTo=null;
+function groupReactPick(btn,postId,gid){document.querySelectorAll('.emojiPop').forEach(x=>x.remove());const pop=document.createElement('div');pop.className='emojiPop reactPop';pop.style.gridTemplateColumns='repeat(6,1fr)';pop.innerHTML=['👍','❤️','😂','😮','😢','🙏'].map(e=>`<button type="button">${e}</button>`).join('');document.body.append(pop);const r=btn.getBoundingClientRect();pop.style.left=Math.max(6,Math.min(window.innerWidth-210,r.left-100))+'px';const top=r.top-pop.offsetHeight-6;pop.style.top=(top>8?top:r.bottom+6)+'px';pop.querySelectorAll('button').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();pop.remove();const key=Object.keys(EMO).find(k=>EMO[k]===b.textContent)||'like';try{await DB.reactGroupPost(me,postId,key);groupView(gid)}catch(e){toast(e.message||'تعذر')}});setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)}
 async function groupsPage(q){
  if(q!==undefined)groupsQ=q;
  const m=$('#main');
@@ -563,7 +564,7 @@ async function groupView(id){
  <div class="stats" style="margin-top:10px"><div id="gmem" style="cursor:pointer"><b>${g.members||0}</b>عضو</div></div>
  ${g.about?`<div class="post-txt" style="margin-top:8px">${esc(g.about)}</div>`:''}
  <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="gback">→ كل المجموعات</button>${g.isOwner?`<button class="btn ghost sm" id="gedit">✏️ تعديل</button><button class="btn ghost sm" id="gadd">➕ إضافة عضو</button><button class="btn ghost sm" id="gavb">📷 الصورة</button>`:''}</div><p id="guper" class="mut small" style="color:var(--red)"></p></div>
- ${g.joined||g.isOwner?`<div class="card"><textarea id="gtx" maxlength="2000" placeholder="اكتب في المجموعة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="gpub">نشر</button></div><p id="gper" style="color:var(--red)"></p></div>`:`<div class="card center mut small">انضم للمجموعة عشان تنشر فيها</div>`}
+ ${g.joined||g.isOwner?`<div class="card"><div id="grep" class="mut small" style="display:none;margin-bottom:6px"></div><textarea id="gtx" maxlength="2000" placeholder="اكتب في المجموعة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="gpub">نشر</button></div><p id="gper" style="color:var(--red)"></p></div>`:`<div class="card center mut small">انضم للمجموعة عشان تنشر فيها</div>`}
  <div id="gposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#gback').onclick=()=>{location.hash='groups';groupsPage()};
  if($('#gj'))$('#gj').onclick=async()=>{const b=$('#gj');b.disabled=true;await DB.groupJoin(me,g);groupView(id)};
@@ -573,11 +574,16 @@ async function groupView(id){
  if($('#gadd'))$('#gadd').onclick=()=>groupAddSheet(g);
  if($('#gavb'))$('#gavb').onclick=async()=>{const f=await pickImage();if(!f)return;($('#guper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){($('#guper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
  if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;($('#gper')||{}).textContent='';
-  try{await DB.addGroupPost(me,id,$('#gtx').value);groupView(id)}
+  try{await DB.addGroupPost(me,id,$('#gtx').value,null,groupReplyTo);groupReplyTo=null;groupView(id)}
   catch(e){($('#gper')||{}).textContent=e.message||'تعذر النشر';b.disabled=false}};
  try{const ps=await DB.groupPosts(id);const box=$('#gposts');
-  box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(x.username)}</div><div class="mut small">${ago(x.at)}</div></div>${(x.username===(me.username||''))||g.isOwner?`<button class="btn ghost sm" data-dgp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات في المجموعة لسه</div>';
+  box.innerHTML=ps.length?ps.map(x=>{const cnt={};(x.reacts||[]).forEach(r=>cnt[r.k]=(cnt[r.k]||0)+1);const mine=(x.reacts||[]).find(r=>r.u===me.id);
+   return `<div class="card">${x.pinned?'<div class="mut small" style="color:var(--cy)">📌 مثبّت</div>':''}<div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(x.username)}</div><div class="mut small">${ago(x.at)}</div></div>${(x.username===(me.username||''))||g.isOwner?`<button class="btn ghost sm" data-dgp="${x.id}">حذف</button>`:''}</div>${x.reply?`<div class="qrep">↩ ${esc(x.replyBody||'منشور')}</div>`:''}${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}${x.image?`<img class="post-img" src="${esc(x.image)}">`:''}
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${Object.entries(cnt).map(([k,c])=>`<span class="mut small">${(EMO[k]||'❤️')} ${c}</span>`).join('')}<div class="sp"></div><span class="mut small" data-gr="${x.id}" style="cursor:pointer">${mine?(EMO[mine.k]||'❤️'):'🙂'}</span>${g.joined||g.isOwner?`<span class="mut small" data-grp="${x.id}" style="cursor:pointer">↩</span>`:''}${g.isOwner?`<span class="mut small" data-gpin="${x.id}" style="cursor:pointer">${x.pinned?'📍':'📌'}</span>`:''}</div></div>`}).join(''):'<div class="card center mut">مفيش منشورات في المجموعة لسه</div>';
   box.querySelectorAll('[data-dgp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delGroupPost(+bt.dataset.dgp);groupView(id)});
+  box.querySelectorAll('[data-gr]').forEach(el2=>el2.onclick=e=>{e.stopPropagation();groupReactPick(el2,+el2.dataset.gr,id)});
+  box.querySelectorAll('[data-grp]').forEach(el2=>el2.onclick=e=>{e.stopPropagation();const p=ps.find(y=>y.id===+el2.dataset.grp)||{};groupReplyTo=p.id;const b=$('#grep');if(b){b.style.display='block';b.innerHTML='↩ رد على: '+esc((p.body||'منشور').slice(0,50))+' <span data-grx style="cursor:pointer;opacity:.7">✕</span>';const x2=b.querySelector('[data-grx]');if(x2)x2.onclick=()=>{groupReplyTo=null;b.style.display='none';b.innerHTML=''}};$('#gtx')?.focus()});
+  box.querySelectorAll('[data-gpin]').forEach(el2=>el2.onclick=async e=>{e.stopPropagation();const p=ps.find(y=>y.id===+el2.dataset.gpin)||{};await DB.pinGroupPost(p.id,!p.pinned);groupView(id)});
  }catch(e){$('#gposts').innerHTML='<div class="card center mut">تعذر تحميل المنشورات</div>'}
 }
 
