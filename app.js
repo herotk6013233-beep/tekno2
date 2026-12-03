@@ -367,13 +367,13 @@ async function pagesPage(q){
  if(q!==undefined)pagesQ=q;
  const m=$('#main');
  m.innerHTML=`<div class="card" style="padding:8px 12px"><div class="tabs"><button class="btn sm">صفحات</button><button class="btn ghost sm" id="gtab">مجموعات</button></div></div><div class="card"><div class="name">الصفحات</div><p class="mut small">صفحات عامة للمشاريع والمتاجر والمجتمعات — أي حد يقدر يتابعها.</p><div class="row" style="margin-top:8px"><input id="pq2" placeholder="ابحث باسم الصفحة" style="flex:1" value="${esc(pagesQ)}"><button class="btn sm" id="ps">بحث</button></div></div>
- <div class="card"><div class="name">اعمل صفحة جديدة</div><input id="pn" maxlength="60" placeholder="اسم الصفحة (3 حروف على الأقل)"><input id="pc" maxlength="30" placeholder="التصنيف: متجر، مطعم، مجتمع..."><textarea id="pb" maxlength="200" placeholder="نبذة قصيرة عن الصفحة"></textarea><button class="btn" id="pcr" style="width:100%;margin-top:8px">إنشاء الصفحة</button><p id="per" style="color:var(--red);margin-top:6px"></p></div>
+ <div class="card"><div class="name">اعمل صفحة جديدة</div><input id="pn" maxlength="60" placeholder="اسم الصفحة (3 حروف على الأقل)"><input id="pc" maxlength="30" placeholder="التصنيف: متجر، مطعم، مجتمع..."><textarea id="pb" maxlength="200" placeholder="نبذة قصيرة عن الصفحة"></textarea><div class="row" style="margin-top:8px"><label class="btn ghost sm">📷 صورة الصفحة<input id="pav" type="file" accept="image/*" hidden></label><span class="mut small">اختياري — أقصى 2 ميجا</span></div><button class="btn" id="pcr" style="width:100%;margin-top:8px">إنشاء الصفحة</button><p id="per" style="color:var(--red);margin-top:6px"></p></div>
  <div id="plist"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#gtab').onclick=()=>groupsPage();
  $('#ps').onclick=()=>pagesPage($('#pq2').value.trim());
  $('#pq2').onkeydown=e=>{if(e.key=='Enter')$('#ps').click()};
  $('#pcr').onclick=async()=>{const b=$('#pcr');b.disabled=true;$('#per').textContent='';
-  try{const p=await DB.createPage(me,$('#pn').value,$('#pc').value,$('#pb').value);toast('تم إنشاء الصفحة');location.hash='page='+p.id;pageView(p.id)}
+  try{let avu=null;const f=$('#pav')&&$('#pav').files&&$('#pav').files[0];if(f){$('#per').textContent='جاري رفع الصورة...';avu=await DB.upload(me,f)}$('#per').textContent='';const p=await DB.createPage(me,$('#pn').value,$('#pc').value,$('#pb').value,avu);toast('تم إنشاء الصفحة');location.hash='page='+p.id;pageView(p.id)}
   catch(e){$('#per').textContent=e.message||'تعذر إنشاء الصفحة';b.disabled=false}};
  try{const ps=await DB.pages(me,pagesQ);const box=$('#plist');
   box.innerHTML=ps.length?ps.map(p=>`<div class="card" data-p="${p.id}" style="cursor:pointer"><div class="row">${p.avatar?`<img class="av" src="${esc(p.avatar)}" style="object-fit:cover">`:av(p.name,'')}<div class="sp"><div class="name">${esc(p.name)}</div><div class="mut small">${esc(p.category||'صفحة')}${p.following?' · بتتابعها':''}</div></div><button class="btn sm" data-pf="${p.id}">${p.following?'إلغاء المتابعة':'متابعة'}</button></div>${p.bio?`<div class="post-txt">${esc(p.bio)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش صفحات لسه — اعمل أول صفحة</div>';
@@ -389,12 +389,14 @@ async function pageView(id){
  ${p.isOwner?`<button class="btn ghost sm" id="pdel">حذف</button>`:`<button class="btn sm" id="pf">${p.following?'إلغاء المتابعة':'متابعة'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${p.followers||0}</b>متابع</div><div><b>${p.posts||0}</b>منشور</div></div>
  ${p.bio?`<div class="post-txt" style="margin-top:8px">${esc(p.bio)}</div>`:''}
- <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button></div></div></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<label class="btn ghost sm">📷 الصورة<input id="pavi" type="file" accept="image/*" hidden></label><label class="btn ghost sm">🖼️ الغلاف<input id="pcvi" type="file" accept="image/*" hidden></label>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
  ${p.isOwner?`<div class="card"><textarea id="ptx" maxlength="2000" placeholder="اكتب منشور للصفحة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="ppub">نشر</button></div><p id="pper" style="color:var(--red)"></p></div>`:''}
  <div id="pposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#pback').onclick=()=>{location.hash='pages';pagesPage()};
  if($('#pf'))$('#pf').onclick=async()=>{const b=$('#pf');b.disabled=true;await DB.pageFollow(me,p);pageView(id)};
  if($('#pdel'))$('#pdel').onclick=async()=>{if(!confirm('حذف الصفحة وكل منشوراتها؟'))return;await DB.delPage(id);toast('تم حذف الصفحة');location.hash='pages';pagesPage()};
+ if($('#pavi'))$('#pavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#puper').textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{avatar_url:u});toast('تم تحديث صورة الصفحة');pageView(id)}catch(er){$('#puper').textContent=er.message||'تعذر رفع الصورة'}};
+ if($('#pcvi'))$('#pcvi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#puper').textContent='جاري رفع الغلاف...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{cover_url:u});toast('تم تحديث الغلاف');pageView(id)}catch(er){$('#puper').textContent=er.message||'تعذر رفع الغلاف'}};
  $('#pshare').onclick=async()=>{const url=location.origin+location.pathname+'#page='+id;
   try{if(navigator.share){await navigator.share({title:p.name,url:url})}else{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط')}}catch(e){}};
  if($('#ppub'))$('#ppub').onclick=async()=>{const b=$('#ppub');b.disabled=true;$('#pper').textContent='';
@@ -412,16 +414,16 @@ async function groupsPage(q){
  const m=$('#main');
  m.innerHTML=`<div class="card" style="padding:8px 12px"><div class="tabs"><button class="btn ghost sm" id="ptab">صفحات</button><button class="btn sm">مجموعات</button></div></div>
  <div class="card"><div class="name">المجموعات</div><p class="mut small">مجموعات ومنتديات — انضم عشان تنشر فيها.</p><div class="row" style="margin-top:8px"><input id="gq" placeholder="ابحث باسم المجموعة" style="flex:1" value="${esc(groupsQ)}"><button class="btn sm" id="gs">بحث</button></div></div>
- <div class="card"><div class="name">اعمل مجموعة جديدة</div><input id="gn" maxlength="60" placeholder="اسم المجموعة (3 حروف على الأقل)"><input id="gc" maxlength="30" placeholder="التصنيف: رياضة، تقنية، دراسة..."><textarea id="ga" maxlength="300" placeholder="عن إيه المجموعة؟"></textarea><button class="btn" id="gcr" style="width:100%;margin-top:8px">إنشاء المجموعة</button><p id="ger" style="color:var(--red);margin-top:6px"></p></div>
+ <div class="card"><div class="name">اعمل مجموعة جديدة</div><input id="gn" maxlength="60" placeholder="اسم المجموعة (3 حروف على الأقل)"><input id="gc" maxlength="30" placeholder="التصنيف: رياضة، تقنية، دراسة..."><textarea id="ga" maxlength="300" placeholder="عن إيه المجموعة؟"></textarea><div class="row" style="margin-top:8px"><label class="btn ghost sm">📷 صورة المجموعة<input id="gav" type="file" accept="image/*" hidden></label><span class="mut small">اختياري — أقصى 2 ميجا</span></div><button class="btn" id="gcr" style="width:100%;margin-top:8px">إنشاء المجموعة</button><p id="ger" style="color:var(--red);margin-top:6px"></p></div>
  <div id="glist"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#ptab').onclick=()=>pagesPage();
  $('#gs').onclick=()=>groupsPage($('#gq').value.trim());
  $('#gq').onkeydown=e=>{if(e.key=='Enter')$('#gs').click()};
  $('#gcr').onclick=async()=>{const b=$('#gcr');b.disabled=true;$('#ger').textContent='';
-  try{const g=await DB.createGroup(me,$('#gn').value,$('#ga').value,$('#gc').value);toast('تم إنشاء المجموعة');location.hash='group='+g.id;groupView(g.id)}
+  try{let avu=null;const f=$('#gav')&&$('#gav').files&&$('#gav').files[0];if(f){$('#ger').textContent='جاري رفع الصورة...';avu=await DB.upload(me,f)}$('#ger').textContent='';const g=await DB.createGroup(me,$('#gn').value,$('#ga').value,$('#gc').value,avu);toast('تم إنشاء المجموعة');location.hash='group='+g.id;groupView(g.id)}
   catch(e){$('#ger').textContent=e.message||'تعذر إنشاء المجموعة';b.disabled=false}};
  try{const gs=await DB.groups(me,groupsQ);const box=$('#glist');
-  box.innerHTML=gs.length?gs.map(g=>`<div class="card" data-g="${g.id}" style="cursor:pointer"><div class="row">${av(g.name,'')}<div class="sp"><div class="name">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')}${g.joined?' · عضو':''}</div></div><button class="btn sm" data-gj="${g.id}">${g.joined?'خروج':'انضمام'}</button></div>${g.about?`<div class="post-txt">${esc(g.about)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش مجموعات لسه — اعمل أول مجموعة</div>';
+  box.innerHTML=gs.length?gs.map(g=>`<div class="card" data-g="${g.id}" style="cursor:pointer"><div class="row">${g.avatar?`<img class="av" src="${esc(g.avatar)}" style="object-fit:cover">`:av(g.name,'')}<div class="sp"><div class="name">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')}${g.joined?' · عضو':''}</div></div><button class="btn sm" data-gj="${g.id}">${g.joined?'خروج':'انضمام'}</button></div>${g.about?`<div class="post-txt">${esc(g.about)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش مجموعات لسه — اعمل أول مجموعة</div>';
   box.querySelectorAll('[data-g]').forEach(el2=>el2.onclick=e=>{if(e.target.dataset.gj)return;location.hash='group='+el2.dataset.g;groupView(+el2.dataset.g)});
   box.querySelectorAll('[data-gj]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const g=gs.find(x=>x.id===+bt.dataset.gj);bt.disabled=true;await DB.groupJoin(me,g);groupsPage(groupsQ)});
  }catch(e){$('#glist').innerHTML='<div class="card center mut">تعذر تحميل المجموعات</div>'}
@@ -429,16 +431,17 @@ async function groupsPage(q){
 async function groupView(id){
  const m=$('#main');m.innerHTML='<div class="card center mut">جاري التحميل...</div>';
  let g;try{g=await DB.group(me,id)}catch(e){m.innerHTML='<div class="card center mut">المجموعة مش موجودة</div>';return}
- m.innerHTML=`<div class="card"><div class="row">${av(g.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')} · بيديرها ${esc(g.owner_name||'')}</div></div>
+ m.innerHTML=`<div class="card"><div class="row">${g.avatar?`<img class="av" src="${esc(g.avatar)}" style="object-fit:cover">`:av(g.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')} · بيديرها ${esc(g.owner_name||'')}</div></div>
  ${g.isOwner?`<button class="btn ghost sm" id="gdel">حذف</button>`:`<button class="btn sm" id="gj">${g.joined?'خروج من المجموعة':'انضمام'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${g.members||0}</b>عضو</div></div>
  ${g.about?`<div class="post-txt" style="margin-top:8px">${esc(g.about)}</div>`:''}
- <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="gback">→ كل المجموعات</button></div></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="gback">→ كل المجموعات</button>${g.isOwner?`<label class="btn ghost sm">📷 الصورة<input id="gavi" type="file" accept="image/*" hidden></label>`:''}</div><p id="guper" class="mut small" style="color:var(--red)"></p></div>
  ${g.joined||g.isOwner?`<div class="card"><textarea id="gtx" maxlength="2000" placeholder="اكتب في المجموعة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="gpub">نشر</button></div><p id="gper" style="color:var(--red)"></p></div>`:`<div class="card center mut small">انضم للمجموعة عشان تنشر فيها</div>`}
  <div id="gposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#gback').onclick=()=>{location.hash='groups';groupsPage()};
  if($('#gj'))$('#gj').onclick=async()=>{const b=$('#gj');b.disabled=true;await DB.groupJoin(me,g);groupView(id)};
  if($('#gdel'))$('#gdel').onclick=async()=>{if(!confirm('حذف المجموعة وكل منشوراتها؟'))return;await DB.delGroup(id);toast('تم حذف المجموعة');location.hash='groups';groupsPage()};
+ if($('#gavi'))$('#gavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#guper').textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){$('#guper').textContent=er.message||'تعذر رفع الصورة'}};
  if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;$('#gper').textContent='';
   try{await DB.addGroupPost(me,id,$('#gtx').value);groupView(id)}
   catch(e){$('#gper').textContent=e.message||'تعذر النشر';b.disabled=false}};
