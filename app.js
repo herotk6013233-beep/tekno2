@@ -190,7 +190,7 @@ async function storyViewer(uid){const gs=await DB.stories(me);const g=gs.find(x=
 
 async function feed(uid,into){const ps=await DB.feed(me,uid);const m=into||$('#main');
  if(!uid&&!into){m.insertAdjacentHTML('beforeend',await storyBar()+`<input type="file" id="stFile" accept="image/*" style="display:none"><div class="card"><div class="row">${av(me.username,me.avatar)}<input id="ct" placeholder="اكتب باسمك منشورًا..." readonly style="cursor:pointer"></div><div class="chips"><button class="chip ci" data-c="i">${I.img}صورة</button><button class="chip cv" data-c="v">${I.vid}فيديو</button><button class="chip cp" data-c="p">${I.poll}استفتاء</button><button class="chip ce" data-c="e">${I.cal}مناسبة</button></div></div>`);
-  $('#ct').onclick=()=>{tab='add';shell()};m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(b.dataset.c=='i'){tab='add';shell()}else if(b.dataset.c=='v'){tab='videos';shell()}else toast('قريباً')});wireStories()}
+  const ctEl=$('#ct');if(ctEl)ctEl.onclick=()=>{tab='add';shell()};m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(b.dataset.c=='i'){tab='add';shell()}else if(b.dataset.c=='v'){tab='videos';shell()}else toast('قريباً')});try{wireStories()}catch(e){}}
  m.insertAdjacentHTML('beforeend',ps.length?ps.map(postHTML).join(''):'<div class="card center mut">لا توجد منشورات بعد.</div>');
  let reply=null;m.addEventListener('click',guard(async e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const c=b.closest('.card'),p=c&&ps.find(x=>x.id==c.dataset.id),a=b.dataset.a;
   if(a=='user'){uview=b.dataset.u;return shell()}
