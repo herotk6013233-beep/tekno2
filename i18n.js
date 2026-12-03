@@ -166,7 +166,11 @@ const EN={
 'اكتب 10 حروف على الأقل':'Write at least 10 characters',
 'تم إرسال الطلب ✅':'Request sent ✅',
 'التوثيق مجاني بالكامل. اكتب سبب الطلب والأدمن هيراجعه.':'Verification is free. Write your reason and an admin will review it.',
-'اكتب سبب طلب التوثيق (10 حروف على الأقل)...':'Write the reason for your request (10+ characters)...'
+'اكتب سبب طلب التوثيق (10 حروف على الأقل)...':'Write the reason for your request (10+ characters)...',
+'لوحة الصفحة':'Page dashboard',
+'زيارات الصفحة — آخر 14 يوم':'Page visits - last 14 days',
+'آخر المنشورات':'Recent posts',
+'المشاهدات = عدد الحسابات اللي فتحت الصفحة.':'Views = number of accounts that opened the page.'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
 function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
