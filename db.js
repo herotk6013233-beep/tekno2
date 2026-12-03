@@ -8,13 +8,13 @@ const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.resul
 const DB=LIVE?{
  mode:'live',
  async me(){const{data:{user}}=await sb.auth.getUser();if(!user)return null;const{data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();return data&&{...data,avatar:data.avatar_url,cover:data.cover_url}},
- async signup(u,e,p,fn){const{error}=await sb.auth.signUp({email:e,password:p,options:{data:{username:u,full_name:fn||''},emailRedirectTo:location.origin+location.pathname}});if(error)throw Error(/already/i.test(error.message)?'Ø§ÙØ¥ÙÙÙÙ ÙØ³ØªØ®Ø¯Ù':/database/i.test(error.message)?'Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙØ³ØªØ®Ø¯Ù':error.message)},
+ async signup(u,e,p,fn){const{error}=await sb.auth.signUp({email:e,password:p,options:{data:{username:u,full_name:fn||''},emailRedirectTo:location.origin+location.pathname}});if(error)throw Error(/already/i.test(error.message)?'الإيميل مستخدم':/database/i.test(error.message)?'اسم المستخدم مستخدم':error.message)},
  async login(e,p){const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error},
  async logout(){await sb.auth.signOut()},
  async setPw(p){const{error}=await sb.auth.updateUser({password:p});if(error)throw error},
  onRecovery(fn){sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY')fn()})},
  async reset(e){const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)throw error},
- async upload(me,f){const b=await shrink(f,900);const{data:mu}=await sb.from('media_usage').select('bytes').eq('user_id',me.id);const used=(mu||[]).reduce((s,x)=>s+x.bytes,0);if(used+b.size>52428800)throw Error('ÙØ³Ø§Ø­Ø© Ø§ÙØµÙØ± Ø®ÙØµØª (50 ÙÙØ¬Ø§ ÙÙÙ Ø­Ø³Ø§Ø¨) â Ø§Ø­Ø°Ù ÙÙØ´ÙØ±Ø§Øª ÙØ¯ÙÙØ© Ø¨ØµÙØ±');const n=me.id+'/'+Date.now()+'.jpg';const{error}=await sb.storage.from('media').upload(n,b,{contentType:'image/jpeg'});if(error)throw error;await sb.from('media_usage').insert({user_id:me.id,path:n,bytes:b.size});return sb.storage.from('media').getPublicUrl(n).data.publicUrl},
+ async upload(me,f){const b=await shrink(f,900);const{data:mu}=await sb.from('media_usage').select('bytes').eq('user_id',me.id);const used=(mu||[]).reduce((s,x)=>s+x.bytes,0);if(used+b.size>52428800)throw Error('مساحة الصور خلصت (50 ميجا لكل حساب) — احذف منشورات قديمة بصور');const n=me.id+'/'+Date.now()+'.jpg';const{error}=await sb.storage.from('media').upload(n,b,{contentType:'image/jpeg'});if(error)throw error;await sb.from('media_usage').insert({user_id:me.id,path:n,bytes:b.size});return sb.storage.from('media').getPublicUrl(n).data.publicUrl},
  async feed(me,uid){const{data:bl}=await sb.from('blocks').select('blocked').eq('blocker',me.id);const b=(bl||[]).map(x=>x.blocked);
   const{data:fw}=await sb.from('follows').select('followee').eq('follower',me.id);const fes=(fw||[]).map(x=>x.followee);
   let q=sb.from('posts').select('*,profiles!posts_user_id_fkey(username,avatar_url,is_private),likes(user_id),comments(id,parent_id,body,user_id,profiles!comments_user_id_fkey(username))').order('created_at',{ascending:false}).limit(50);if(uid)q=q.eq('user_id',uid);
@@ -23,7 +23,7 @@ const DB=LIVE?{
  async edit(p,body){await sb.from('posts').update({body,edited:true}).eq('id',p.id)},
  async del(p){await sb.from('posts').delete().eq('id',p.id)},
  async like(me,p){if(p.likes.includes(me.id))await sb.from('likes').delete().match({post_id:p.id,user_id:me.id});else{await sb.from('likes').upsert({post_id:p.id,user_id:me.id},{ignoreDuplicates:true});if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:'like',post_id:p.id})}},
- async comment(me,p,t,parent){const{error}=await sb.from('comments').insert({post_id:p.id,user_id:me.id,body:t,parent_id:parent||null});if(error)throw Error('Ø§ÙØªØ¹ÙÙÙØ§Øª ÙÙÙÙÙØ© Ø£Ù Ø­ØµÙ Ø®Ø·Ø£');if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:parent?'reply':'comment',post_id:p.id})},
+ async comment(me,p,t,parent){const{error}=await sb.from('comments').insert({post_id:p.id,user_id:me.id,body:t,parent_id:parent||null});if(error)throw Error('التعليقات مقفولة أو حصل خطأ');if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:parent?'reply':'comment',post_id:p.id})},
  async delComment(c){await sb.from('comments').delete().eq('id',c.id)},
  async profile(me,id){const{data:u}=await sb.from('profiles').select('*').eq('id',id).single();const q=(t,c,v)=>sb.from(t).select('*',{count:'exact',head:true}).eq(c,v);
   const[a,b,c,f,rq]=await Promise.all([q('follows','followee',id),q('follows','follower',id),q('posts','user_id',id),sb.from('follows').select('*',{count:'exact',head:true}).match({follower:me.id,followee:id}),sb.from('follow_requests').select('*',{count:'exact',head:true}).match({follower:me.id,followee:id})]);
@@ -32,12 +32,12 @@ const DB=LIVE?{
  async follow(me,u){if(u.following)await sb.from('follows').delete().match({follower:me.id,followee:u.id});else{await sb.from('follows').upsert({follower:me.id,followee:u.id},{ignoreDuplicates:true});await sb.from('notifications').insert({user_id:u.id,actor:me.id,kind:'follow'})}},
  async notifs(me){const{data}=await sb.from('notifications').select('*,profiles!notifications_actor_fkey(username)').eq('user_id',me.id).order('created_at',{ascending:false}).limit(40);return(data||[]).map(n=>({kind:n.kind,u:n.profiles.username,seen:n.seen,at:n.created_at}))},
  async isAdmin(me){const{data}=await sb.from('profiles').select('is_admin').eq('id',me.id).maybeSingle();return !!(data&&data.is_admin)},
- async reports(me){const{data,error}=await sb.from('reports').select('id,reporter,post_id,reported_user,reason,created_at').order('created_at',{ascending:false}).limit(50);if(error)throw Error('ÙØ´ ÙØªØ§Ø­');return data||[]},
- async ban(me,id,on){const{error}=await sb.from('profiles').update({banned:on}).eq('id',id);if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØªÙÙÙØ°')},
- async verify(me,id,on){const{error}=await sb.from('profiles').update({is_verified:on}).eq('id',id);if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØªÙÙÙØ°')},
- async adminDelPost(me,id){const{error}=await sb.from('posts').delete().eq('id',id);if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØ­Ø°Ù')},
+ async reports(me){const{data,error}=await sb.from('reports').select('id,reporter,post_id,reported_user,reason,created_at').order('created_at',{ascending:false}).limit(50);if(error)throw Error('مش متاح');return data||[]},
+ async ban(me,id,on){const{error}=await sb.from('profiles').update({banned:on}).eq('id',id);if(error)throw Error('تعذر التنفيذ')},
+ async verify(me,id,on){const{error}=await sb.from('profiles').update({is_verified:on}).eq('id',id);if(error)throw Error('تعذر التنفيذ')},
+ async adminDelPost(me,id){const{error}=await sb.from('posts').delete().eq('id',id);if(error)throw Error('تعذر الحذف')},
  async adminDelReport(me,id){await sb.from('reports').delete().eq('id',id)},
- async expiredStories(me){const{data,error}=await sb.from('stories').select('id,user_id,image_url').lt('expires_at',new Date().toISOString()).limit(200);if(error)throw Error('ÙØ´ ÙØªØ§Ø­');return data||[]},
+ async expiredStories(me){const{data,error}=await sb.from('stories').select('id,user_id,image_url').lt('expires_at',new Date().toISOString()).limit(200);if(error)throw Error('مش متاح');return data||[]},
  async deleteAccount(me){
   try{const rel=(u,seg)=>{const k=String(u||'').split('/object/public/'+seg+'/')[1];return k?decodeURIComponent(k):null};
    const{data:mu}=await sb.from('media_usage').select('path').eq('user_id',me.id);const paths=(mu||[]).map(x=>x.path).filter(Boolean);
@@ -47,21 +47,21 @@ const DB=LIVE?{
    const{data:vd}=await sb.from('videos').select('video_url,thumb_url').eq('user_id',me.id);
    const vp=(vd||[]).map(x=>rel(x.video_url,'videos')).filter(Boolean);const tp=(vd||[]).map(x=>rel(x.thumb_url,'media')).filter(Boolean);
    if(vp.length)await sb.storage.from('videos').remove(vp);if(tp.length)await sb.storage.from('media').remove(tp)}catch(e){}
-  const{error}=await sb.rpc('delete_account');if(error)throw Error('ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§ÙØ­Ø³Ø§Ø¨');try{await sb.auth.signOut()}catch(e){}},
+  const{error}=await sb.rpc('delete_account');if(error)throw Error('تعذر حذف الحساب');try{await sb.auth.signOut()}catch(e){}},
  async cleanupStories(me){const list=await this.expiredStories(me);const rel=u=>{const k=String(u||'').split('/object/public/media/')[1];return k?decodeURIComponent(k):null};const paths=list.map(x=>rel(x.image_url)).filter(Boolean);if(paths.length){try{await sb.storage.from('media').remove(paths)}catch(e){}}if(list.length){await sb.from('stories').delete().in('id',list.map(x=>x.id))}return list.length},
  async notifPrefs(me){const{data}=await sb.from('notif_prefs').select('*').eq('user_id',me.id).maybeSingle();return data||{likes:true,comments:true,follows:true,mentions:true}},
- async saveNotifPrefs(me,d){const{error}=await sb.from('notif_prefs').upsert({user_id:me.id,likes:d.likes,comments:d.comments,follows:d.follows,mentions:d.mentions});if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØ­ÙØ¸')},
- async clearNotifs(me){const{error}=await sb.from('notifications').delete().eq('user_id',me.id);if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙÙØ³Ø­')},
+ async saveNotifPrefs(me,d){const{error}=await sb.from('notif_prefs').upsert({user_id:me.id,likes:d.likes,comments:d.comments,follows:d.follows,mentions:d.mentions});if(error)throw Error('تعذر الحفظ')},
+ async clearNotifs(me){const{error}=await sb.from('notifications').delete().eq('user_id',me.id);if(error)throw Error('تعذر المسح')},
  async seen(me){await sb.from('notifications').update({seen:true}).eq('user_id',me.id).eq('seen',false)},
- async reportUser(me,id){await sb.from('reports').insert({reporter:me.id,reported_user:id,reason:'ÙØ®Ø§ÙÙ'})},
+ async reportUser(me,id){await sb.from('reports').insert({reporter:me.id,reported_user:id,reason:'مخالف'})},
  async report(me,p,r){await sb.from('reports').insert({reporter:me.id,post_id:p.id,reason:r})},
  async block(me,id){await sb.from('blocks').upsert({blocker:me.id,blocked:id},{ignoreDuplicates:true})},
- async saveProfile(me,d){const o={bio:d.bio,username:d.username,allow_comments:d.allow_comments};if(d.full_name!==undefined)o.full_name=d.full_name;if(d.avatar)o.avatar_url=d.avatar;if(d.cover)o.cover_url=d.cover;const{error}=await sb.from('profiles').update(o).eq('id',me.id);if(error)throw Error(error.code=='23505'?'Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙØ³ØªØ®Ø¯Ù':'ØªØ¹Ø°Ø± Ø§ÙØ­ÙØ¸')},
+ async saveProfile(me,d){const o={bio:d.bio,username:d.username,allow_comments:d.allow_comments};if(d.full_name!==undefined)o.full_name=d.full_name;if(d.avatar)o.avatar_url=d.avatar;if(d.cover)o.cover_url=d.cover;const{error}=await sb.from('profiles').update(o).eq('id',me.id);if(error)throw Error(error.code=='23505'?'اسم المستخدم مستخدم':'تعذر الحفظ')},
  async follow(me,u){if(u.following){await sb.from('follows').delete().match({follower:me.id,followee:u.id})}else if(u.requested){await sb.from('follow_requests').delete().match({follower:me.id,followee:u.id})}else if(u.is_private){await sb.from('follow_requests').upsert({follower:me.id,followee:u.id},{ignoreDuplicates:true});await sb.from('notifications').insert({user_id:u.id,actor:me.id,kind:'follow_req'})}else{await sb.from('follows').upsert({follower:me.id,followee:u.id},{ignoreDuplicates:true});await sb.from('notifications').insert({user_id:u.id,actor:me.id,kind:'follow'})}},
  async searchPosts(me,q){const{data:bl}=await sb.from('blocks').select('blocked').eq('blocker',me.id);const b=(bl||[]).map(x=>x.blocked);
   const{data:fw}=await sb.from('follows').select('followee').eq('follower',me.id);const fes=(fw||[]).map(x=>x.followee);
   const{data,error}=await sb.from('posts').select('*,profiles!posts_user_id_fkey(username,avatar_url,is_private),likes(user_id),comments(id,parent_id,body,user_id,profiles!comments_user_id_fkey(username))').ilike('body','%'+String(q).replace(/%/g,'')+'%').order('created_at',{ascending:false}).limit(40);
-  if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØ¨Ø­Ø«');
+  if(error)throw Error('تعذر البحث');
   return(data||[]).filter(p=>!b.includes(p.user_id)&&(p.user_id===me.id||!p.profiles.is_private||fes.includes(p.user_id))).map(p=>({id:p.id,user_id:p.user_id,username:p.profiles.username,avatar:p.profiles.avatar_url,body:p.body,image:p.image_url,edited:p.edited,at:p.created_at,likes:p.likes.map(l=>l.user_id),comments:p.comments.map(c=>({id:c.id,parent:c.parent_id,uid:c.user_id,u:c.profiles.username,t:c.body}))}))},
  async requests(me){const{data}=await sb.from('follow_requests').select('follower,created_at,profiles!follow_requests_follower_fkey(username,full_name,avatar_url)').eq('followee',me.id).order('created_at',{ascending:false});return(data||[]).map(r=>({id:r.follower,username:r.profiles.username,full_name:r.profiles.full_name,avatar:r.profiles.avatar_url,at:r.created_at}))},
  async acceptReq(me,id){await sb.from('follow_requests').delete().match({follower:id,followee:me.id});await sb.from('follows').upsert({follower:id,followee:me.id},{ignoreDuplicates:true});await sb.from('notifications').insert({user_id:id,actor:me.id,kind:'follow_accept'})},
@@ -69,7 +69,7 @@ const DB=LIVE?{
  async friends(me){const{data:a}=await sb.from('follows').select('followee,profiles!follows_followee_fkey(username,full_name,avatar_url,bio,last_seen)').eq('follower',me.id);const{data:b}=await sb.from('follows').select('follower').eq('followee',me.id);const fb=(b||[]).map(x=>x.follower);return(a||[]).filter(x=>fb.includes(x.followee)).map(x=>({id:x.followee,username:x.profiles.username,full_name:x.profiles.full_name,avatar:x.profiles.avatar_url,bio:x.profiles.bio,last_seen:x.profiles.last_seen}))},
  async blockedList(me){const{data}=await sb.from('blocks').select('blocked,profiles!blocks_blocked_fkey(username,avatar_url)').eq('blocker',me.id);return(data||[]).map(x=>({id:x.blocked,username:x.profiles.username,avatar:x.profiles.avatar_url}))},
  async unblock(me,id){await sb.from('blocks').delete().match({blocker:me.id,blocked:id})},
- async saveSettings(me,d){const o={is_private:d.is_private,posts_privacy:d.posts_privacy,msg_privacy:d.msg_privacy};if(d.show_online!==undefined)o.show_online=d.show_online;const{error}=await sb.from('profiles').update(o).eq('id',me.id);if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØ­ÙØ¸')},
+ async saveSettings(me,d){const o={is_private:d.is_private,posts_privacy:d.posts_privacy,msg_privacy:d.msg_privacy};if(d.show_online!==undefined)o.show_online=d.show_online;const{error}=await sb.from('profiles').update(o).eq('id',me.id);if(error)throw Error('تعذر الحفظ')},
  async mentions(me,text,postId){const ns=[...new Set((text.match(/@[\w\u0600-\u06FF]{3,20}/g)||[]).map(x=>x.slice(1)))];if(!ns.length)return;const{data}=await sb.from('profiles').select('id,username').in('username',ns);for(const u of(data||[]))if(u.id!==me.id)await sb.from('notifications').insert({user_id:u.id,actor:me.id,kind:'mention',post_id:postId})},
  async touch(me){await sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id)},
  async chatList(me){
@@ -78,12 +78,12 @@ const DB=LIVE?{
   const muted=new Set((pr||[]).filter(x=>x.muted).map(x=>x.peer));
   const seen=new Map(),order=[];
   for(const x of(m||[])){const peer=x.sender===me.id?x.recipient:x.sender;if(!seen.has(peer)){seen.set(peer,x);order.push(peer)}}
-  return order.map(peer=>{const x=seen.get(peer);return{peer,username:x.sender===peer?x.profiles.username:'',avatar:x.sender===peer?x.profiles.avatar_url:null,last:x.deleted?'Ø±Ø³Ø§ÙØ© ÙØ­Ø°ÙÙØ©':(x.audio_url?'ð¤ Ø±Ø³Ø§ÙØ© ØµÙØªÙØ©':(x.image_url&&!x.body?'ð· ØµÙØ±Ø©':x.body)),at:x.created_at,mine:x.sender===me.id,muted:muted.has(peer)}})},
+  return order.map(peer=>{const x=seen.get(peer);return{peer,username:x.sender===peer?x.profiles.username:'',avatar:x.sender===peer?x.profiles.avatar_url:null,last:x.deleted?'رسالة محذوفة':(x.audio_url?'🎤 رسالة صوتية':(x.image_url&&!x.body?'📷 صورة':x.body)),at:x.created_at,mine:x.sender===me.id,muted:muted.has(peer)}})},
  async chat(me,peer){const{data}=await sb.from('messages').select('*').or('and(sender.eq.'+me.id+',recipient.eq.'+peer+'),and(sender.eq.'+peer+',recipient.eq.'+me.id+')').order('created_at',{ascending:true}).limit(200);return(data||[]).map(x=>({id:x.id,sender:x.sender,mine:x.sender===me.id,body:x.deleted?'':x.body,image:x.deleted?null:x.image_url,audio:x.deleted?null:x.audio_url,adur:x.audio_dur,deleted:x.deleted,read_at:x.read_at,at:x.created_at}))},
- async send(me,peer,body,image){const{data,error}=await sb.from('messages').insert({sender:me.id,recipient:peer,body:body||'',image_url:image||null}).select('id').single();if(error)throw Error(/row-level/i.test(error.message)?'ÙØ´ ÙØ§Ø¯Ø± ØªØ¨Ø¹ØªÙÙ â Ø­Ø³Ø§Ø¨Ù Ø¨ÙÙØ¨Ù Ø±Ø³Ø§ÙÙ ÙÙ Ø§ÙØ£ØµØ¯ÙØ§Ø¡ Ø¨Ø³':'ØªØ¹Ø°Ø± Ø§ÙØ¥Ø±Ø³Ø§Ù');return data.id},
- async sendVoice(me,peer,blob,dur){const MAX=5242880;if(blob.size>MAX)throw Error('Ø§ÙØ±Ø³Ø§ÙØ© Ø§ÙØµÙØªÙØ© ÙØ¨ÙØ±Ø© â Ø³Ø¬ÙÙ ÙÙØ·Ø¹ Ø£ÙØµØ±');const n=me.id+'/a/'+Date.now()+'.webm';const{error}=await sb.storage.from('voice').upload(n,blob,{contentType:blob.type||'audio/webm'});if(error)throw Error('ØªØ¹Ø°Ø± Ø±ÙØ¹ Ø§ÙØ±Ø³Ø§ÙØ© Ø§ÙØµÙØªÙØ©');const url=sb.storage.from('voice').getPublicUrl(n).data.publicUrl;const{data,error:e2}=await sb.from('messages').insert({sender:me.id,recipient:peer,body:'',audio_url:url,audio_dur:Math.max(1,Math.round(dur||1))}).select('id').single();if(e2)throw Error(/row-level/i.test(e2.message)?'ÙØ´ ÙØ§Ø¯Ø± ØªØ¨Ø¹ØªÙÙ â Ø­Ø³Ø§Ø¨Ù Ø¨ÙÙØ¨Ù Ø±Ø³Ø§ÙÙ ÙÙ Ø§ÙØ£ØµØ¯ÙØ§Ø¡ Ø¨Ø³':'ØªØ¹Ø°Ø± Ø§ÙØ¥Ø±Ø³Ø§Ù');return data.id},
+ async send(me,peer,body,image){const{data,error}=await sb.from('messages').insert({sender:me.id,recipient:peer,body:body||'',image_url:image||null}).select('id').single();if(error)throw Error(/row-level/i.test(error.message)?'مش قادر تبعتله — حسابه بيقبل رسايل من الأصدقاء بس':'تعذر الإرسال');return data.id},
+ async sendVoice(me,peer,blob,dur){const MAX=5242880;if(blob.size>MAX)throw Error('الرسالة الصوتية كبيرة — سجّل مقطع أقصر');const n=me.id+'/a/'+Date.now()+'.webm';const{error}=await sb.storage.from('voice').upload(n,blob,{contentType:blob.type||'audio/webm'});if(error)throw Error('تعذر رفع الرسالة الصوتية');const url=sb.storage.from('voice').getPublicUrl(n).data.publicUrl;const{data,error:e2}=await sb.from('messages').insert({sender:me.id,recipient:peer,body:'',audio_url:url,audio_dur:Math.max(1,Math.round(dur||1))}).select('id').single();if(e2)throw Error(/row-level/i.test(e2.message)?'مش قادر تبعتله — حسابه بيقبل رسايل من الأصدقاء بس':'تعذر الإرسال');return data.id},
  async markRead(me,peer){await sb.from('messages').update({read_at:new Date().toISOString()}).eq('sender',peer).eq('recipient',me.id).is('read_at',null)},
- async delMsg(m){const{error}=await sb.rpc('delete_message',{mid:m.id});if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙØ­Ø°Ù')},
+ async delMsg(m){const{error}=await sb.rpc('delete_message',{mid:m.id});if(error)throw Error('تعذر الحذف')},
  async mute(me,peer,on){await sb.from('chat_prefs').upsert({user_id:me.id,peer,muted:on})},
  async muted(me,peer){const{data}=await sb.from('chat_prefs').select('muted').match({user_id:me.id,peer}).maybeSingle();return!!(data&&data.muted)},
  async unread(me){const{count}=await sb.from('messages').select('*',{count:'exact',head:true}).eq('recipient',me.id).is('read_at',null).eq('deleted',false);return count||0},
@@ -98,17 +98,17 @@ const DB=LIVE?{
   for(const x of(st||[])){const k=x.user_id;if(!by.has(k))by.set(k,{user_id:k,username:x.profiles.username,avatar:x.profiles.avatar_url,items:[],allSeen:true});const g=by.get(k);g.items.push({id:x.id,image:x.image_url,caption:x.caption,at:x.created_at});if(!seen.has(x.id))g.allSeen=false}
   return [...by.values()]},
  async myStories(me){const{data}=await sb.from('stories').select('id,image_url,caption,created_at,expires_at').eq('user_id',me.id).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true});return(data||[])},
- async addStory(me,image,caption){const{error}=await sb.from('stories').insert({user_id:me.id,image_url:image,caption:caption||''});if(error)throw Error('ØªØ¹Ø°Ø± Ø§ÙÙØ´Ø±')},
+ async addStory(me,image,caption){const{error}=await sb.from('stories').insert({user_id:me.id,image_url:image,caption:caption||''});if(error)throw Error('تعذر النشر')},
  async viewStory(me,id){await sb.from('story_views').upsert({story_id:id,viewer:me.id},{ignoreDuplicates:true})},
  async storyViews(me,id){const{data}=await sb.from('story_views').select('viewer,profiles!story_views_viewer_fkey(username,avatar_url)').eq('story_id',id);return(data||[]).map(x=>({username:x.profiles.username,avatar:x.profiles.avatar_url}))},
  async uploadVideo(me,f,dur){
-  const MAX=26214400;if(f.size>MAX)throw Error('Ø­Ø¬Ù Ø§ÙÙÙØ¯ÙÙ Ø£ÙØ¨Ø± ÙÙ 25 ÙÙØ¬Ø§ â ØµÙÙØ±Ù Ø¨Ø¬ÙØ¯Ø© Ø£ÙÙ Ø£Ù ÙØµÙØ±Ù');
+  const MAX=26214400;if(f.size>MAX)throw Error('حجم الفيديو أكبر من 25 ميجا — صوّره بجودة أقل أو قصّره');
   const{data:mu}=await sb.from('media_usage').select('path,bytes').eq('user_id',me.id);
   const used=(mu||[]).filter(x=>String(x.path||'').indexOf('/v/')>0).reduce((s,x)=>s+x.bytes,0);
-  if(used+f.size>209715200)throw Error('ÙØ³Ø§Ø­Ø© Ø§ÙÙÙØ¯ÙÙÙØ§Øª Ø®ÙØµØª (200 ÙÙØ¬Ø§ ÙÙÙ Ø­Ø³Ø§Ø¨) â Ø§Ø­Ø°Ù ÙÙØ¯ÙÙÙØ§Øª ÙØ¯ÙÙØ©');
+  if(used+f.size>209715200)throw Error('مساحة الفيديوهات خلصت (200 ميجا لكل حساب) — احذف فيديوهات قديمة');
   const ext=(String(f.name||'').split('.').pop()||'mp4').toLowerCase();const ok=['mp4','webm','mov','3gp'].indexOf(ext)>=0?ext:'mp4';
   const n=me.id+'/v/'+Date.now()+'.'+ok;
-  const{error}=await sb.storage.from('videos').upload(n,f,{contentType:f.type||'video/mp4'});if(error)throw Error('ØªØ¹Ø°Ø± Ø±ÙØ¹ Ø§ÙÙÙØ¯ÙÙ â Ø¬Ø±ÙØ¨ ØªØ§ÙÙ');
+  const{error}=await sb.storage.from('videos').upload(n,f,{contentType:f.type||'video/mp4'});if(error)throw Error('تعذر رفع الفيديو — جرّب تاني');
   await sb.from('media_usage').insert({user_id:me.id,path:n,bytes:f.size});
   return sb.storage.from('videos').getPublicUrl(n).data.publicUrl},
  async videos(me){
@@ -116,20 +116,20 @@ const DB=LIVE?{
   const{data:fw}=await sb.from('follows').select('followee').eq('follower',me.id);const fes=(fw||[]).map(x=>x.followee);
   const{data}=await sb.from('videos').select('id,user_id,video_url,thumb_url,caption,duration,created_at,profiles!videos_user_id_fkey(username,avatar_url,is_private),video_likes(user_id),video_comments(id,body,user_id,created_at,profiles!video_comments_user_id_fkey(username))').order('created_at',{ascending:false}).limit(60);
   return(data||[]).filter(v=>!b.includes(v.user_id)&&(v.user_id===me.id||!v.profiles.is_private||fes.includes(v.user_id))).map(v=>({id:v.id,user_id:v.user_id,username:v.profiles.username,avatar:v.profiles.avatar_url,video:v.video_url,thumb:v.thumb_url,caption:v.caption,duration:v.duration,at:v.created_at,likes:v.video_likes.map(x=>x.user_id),comments:v.video_comments.map(c=>({id:c.id,uid:c.user_id,u:c.profiles.username,t:c.body})).sort((a,b)=>a.id-b.id)}))},
- async addVideo(me,url,caption,dur,thumb){const{error}=await sb.from('videos').insert({user_id:me.id,video_url:url,thumb_url:thumb||null,caption:caption||'',duration:Math.max(1,Math.min(60,Math.round(dur||1)))});if(error)throw Error(/check/i.test(error.message)?'Ø§ÙÙÙØ¯ÙÙ ÙØ§Ø²Ù ÙÙÙÙ Ø¯ÙÙÙØ© ÙØ§Ø­Ø¯Ø© Ø£Ù Ø£ÙÙ':'ØªØ¹Ø°Ø± ÙØ´Ø± Ø§ÙÙÙØ¯ÙÙ')},
- async delVideo(v){const{error}=await sb.from('videos').delete().eq('id',v.id);if(error)throw Error('ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§ÙÙÙØ¯ÙÙ');try{const rel=(u,seg)=>{const k=String(u||'').split('/object/public/'+seg+'/')[1];return k?decodeURIComponent(k):null};const vp=rel(v.video,'videos'),tp=rel(v.thumb,'media');if(vp)await sb.storage.from('videos').remove([vp]);if(tp)await sb.storage.from('media').remove([tp])}catch(e){}},
+ async addVideo(me,url,caption,dur,thumb){const{error}=await sb.from('videos').insert({user_id:me.id,video_url:url,thumb_url:thumb||null,caption:caption||'',duration:Math.max(1,Math.min(60,Math.round(dur||1)))});if(error)throw Error(/check/i.test(error.message)?'الفيديو لازم يكون دقيقة واحدة أو أقل':'تعذر نشر الفيديو')},
+ async delVideo(v){const{error}=await sb.from('videos').delete().eq('id',v.id);if(error)throw Error('تعذر حذف الفيديو');try{const rel=(u,seg)=>{const k=String(u||'').split('/object/public/'+seg+'/')[1];return k?decodeURIComponent(k):null};const vp=rel(v.video,'videos'),tp=rel(v.thumb,'media');if(vp)await sb.storage.from('videos').remove([vp]);if(tp)await sb.storage.from('media').remove([tp])}catch(e){}},
  async likeVideo(me,v){if(v.likes.includes(me.id))await sb.from('video_likes').delete().match({video_id:v.id,user_id:me.id});else{await sb.from('video_likes').upsert({video_id:v.id,user_id:me.id},{ignoreDuplicates:true});if(v.user_id!==me.id)await sb.from('notifications').insert({user_id:v.user_id,actor:me.id,kind:'vlike'})}},
- async commentVideo(me,v,t){const{error}=await sb.from('video_comments').insert({video_id:v.id,user_id:me.id,body:t});if(error)throw Error('ØªØ¹Ø°Ø± Ø¥Ø±Ø³Ø§Ù Ø§ÙØªØ¹ÙÙÙ');if(v.user_id!==me.id)await sb.from('notifications').insert({user_id:v.user_id,actor:me.id,kind:'vcomment'})},
+ async commentVideo(me,v,t){const{error}=await sb.from('video_comments').insert({video_id:v.id,user_id:me.id,body:t});if(error)throw Error('تعذر إرسال التعليق');if(v.user_id!==me.id)await sb.from('notifications').insert({user_id:v.user_id,actor:me.id,kind:'vcomment'})},
  online(me,cb){if(me&&me.show_online===false){cb(new Set());return}const ch=sb.channel('t2-presence');ch.on('presence',{event:'sync'},()=>{const s=new Set();for(const k in ch.presenceState())ch.presenceState()[k].forEach(p=>s.add(p.u));cb(s)}).subscribe(async st=>{if(st=='SUBSCRIBED')await ch.track({u:me.id})})},
  onChange(fn){sb.channel('t2').on('postgres_changes',{event:'*',schema:'public'},fn).subscribe()}
 }:{
  mode:'local',
  async me(){const id=L.get('session',null);const u=id&&L.get('users',[]).find(u=>u.id===id);return u||null},
- async signup(u,e,p,fn){const us=L.get('users',[]);if(us.some(x=>x.username===u||x.email===e))throw Error('Ø§ÙØ§Ø³Ù Ø£Ù Ø§ÙØ¥ÙÙÙÙ ÙØ³ØªØ®Ø¯Ù');const id='u'+Date.now()+Math.random().toString(36).slice(2,6);us.push({id,username:u,email:e,pw:p,full_name:fn||'',bio:'',avatar:null,cover:null,allow_comments:true});L.set('users',us);L.set('session',id)},
- async login(e,p){const u=L.get('users',[]).find(x=>x.email===e&&x.pw===p);if(!u)throw Error('Ø¨ÙØ§ÙØ§Øª ØºÙØ·');L.set('session',u.id)},
+ async signup(u,e,p,fn){const us=L.get('users',[]);if(us.some(x=>x.username===u||x.email===e))throw Error('الاسم أو الإيميل مستخدم');const id='u'+Date.now()+Math.random().toString(36).slice(2,6);us.push({id,username:u,email:e,pw:p,full_name:fn||'',bio:'',avatar:null,cover:null,allow_comments:true});L.set('users',us);L.set('session',id)},
+ async login(e,p){const u=L.get('users',[]).find(x=>x.email===e&&x.pw===p);if(!u)throw Error('بيانات غلط');L.set('session',u.id)},
  async logout(){L.set('session',null)},
  async setPw(){},onRecovery(){},
- async reset(e){if(!L.get('users',[]).some(u=>u.email===e))throw Error('Ø§ÙØ¥ÙÙÙÙ ØºÙØ± ÙÙØ¬ÙØ¯')},
+ async reset(e){if(!L.get('users',[]).some(u=>u.email===e))throw Error('الإيميل غير موجود')},
  async upload(me,f){return blobURL(await shrink(f,700))},
  async feed(me,uid){const bl=L.get('blocks',[]).filter(b=>b[0]===me.id).map(b=>b[1]);return L.get('posts',[]).filter(p=>!bl.includes(p.user_id)&&(!uid||p.user_id===uid)).sort((a,b)=>b.at.localeCompare(a.at))},
  async post(me,body,image){const ps=L.get('posts',[]);ps.push({id:Date.now(),user_id:me.id,username:me.username,avatar:me.avatar,body,image,at:now(),likes:[],comments:[]});L.set('posts',ps)},
@@ -137,7 +137,7 @@ const DB=LIVE?{
  async del(p){L.set('posts',L.get('posts',[]).filter(x=>x.id!==p.id))},
  async _n(to,a,kind){if(to===a.id)return;const pr=L.get('nprefs',null);if(pr){if((kind=='like'||kind=='vlike')&&pr.likes===false)return;if((kind=='comment'||kind=='reply'||kind=='vcomment')&&pr.comments===false)return;if((kind=='follow'||kind=='follow_req'||kind=='follow_accept')&&pr.follows===false)return;if(kind=='mention'&&pr.mentions===false)return;}const n=L.get('notifs',[]);n.push({to,kind,u:a.username,seen:false,at:now()});L.set('notifs',n)},
  async like(me,p){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const i=q.likes.indexOf(me.id);if(i>=0)q.likes.splice(i,1);else{q.likes.push(me.id);await this._n(q.user_id,me,'like')}L.set('posts',ps)},
- async comment(me,p,t,parent){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const o=L.get('users',[]).find(u=>u.id===q.user_id);if(o&&o.allow_comments===false)throw Error('Ø§ÙØªØ¹ÙÙÙØ§Øª ÙÙÙÙÙØ©');q.comments.push({id:Date.now(),parent:parent||null,uid:me.id,u:me.username,t});L.set('posts',ps);await this._n(q.user_id,me,parent?'reply':'comment')},
+ async comment(me,p,t,parent){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const o=L.get('users',[]).find(u=>u.id===q.user_id);if(o&&o.allow_comments===false)throw Error('التعليقات مقفولة');q.comments.push({id:Date.now(),parent:parent||null,uid:me.id,u:me.username,t});L.set('posts',ps);await this._n(q.user_id,me,parent?'reply':'comment')},
  async delComment(c){const ps=L.get('posts',[]);ps.forEach(p=>p.comments=p.comments.filter(x=>x.id!==c.id&&x.parent!==c.id));L.set('posts',ps)},
  async profile(me,id){const u=L.get('users',[]).find(x=>x.id===id),f=L.get('follows',[]),rq=L.get('freqs',[]);return{...u,followers:f.filter(x=>x[1]===id).length,following:f.filter(x=>x[0]===id).length,posts:L.get('posts',[]).filter(p=>p.user_id===id).length,iFollow:f.some(x=>x[0]===me.id&&x[1]===id),requested:rq.some(x=>x[0]===me.id&&x[1]===id)}},
  async users(me,q){const f=L.get('follows',[]),rq=L.get('freqs',[]);return L.get('users',[]).filter(u=>u.id!==me.id&&(!q||u.username.includes(q))).map(u=>({...u,following:f.some(x=>x[0]===me.id&&x[1]===u.id),requested:rq.some(x=>x[0]===me.id&&x[1]===u.id)}))},
@@ -155,10 +155,10 @@ const DB=LIVE?{
  async saveNotifPrefs(me,d){L.set('nprefs',d)},
  async clearNotifs(me){L.set('notifs',L.get('notifs',[]).filter(n=>n.to!==me.id))},
  async seen(me){L.set('notifs',L.get('notifs',[]).map(n=>n.to===me.id?{...n,seen:true}:n))},
- async reportUser(me,id){const x=L.get('reports',[]);x.push({by:me.id,user:id,r:'ÙØ®Ø§ÙÙ'});L.set('reports',x)},
+ async reportUser(me,id){const x=L.get('reports',[]);x.push({by:me.id,user:id,r:'مخالف'});L.set('reports',x)},
  async report(me,p,r){const x=L.get('reports',[]);x.push({by:me.id,post:p.id,r});L.set('reports',x)},
  async block(me,id){const b=L.get('blocks',[]);b.push([me.id,id]);L.set('blocks',b)},
- async saveProfile(me,d){const us=L.get('users',[]);if(us.some(x=>x.id!==me.id&&x.username===d.username))throw Error('Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙØ³ØªØ®Ø¯Ù');const u=us.find(x=>x.id===me.id);Object.assign(u,{bio:d.bio,username:d.username,allow_comments:d.allow_comments});if(d.full_name!==undefined)u.full_name=d.full_name;if(d.avatar)u.avatar=d.avatar;if(d.cover)u.cover=d.cover;L.set('users',us);
+ async saveProfile(me,d){const us=L.get('users',[]);if(us.some(x=>x.id!==me.id&&x.username===d.username))throw Error('اسم المستخدم مستخدم');const u=us.find(x=>x.id===me.id);Object.assign(u,{bio:d.bio,username:d.username,allow_comments:d.allow_comments});if(d.full_name!==undefined)u.full_name=d.full_name;if(d.avatar)u.avatar=d.avatar;if(d.cover)u.cover=d.cover;L.set('users',us);
   const ps=L.get('posts',[]);ps.forEach(p=>{if(p.user_id===me.id){p.username=u.username;p.avatar=u.avatar}});L.set('posts',ps)},
  async searchPosts(me,q){const bl=L.get('blocks',[]).filter(b=>b[0]===me.id).map(b=>b[1]);const k=String(q).toLowerCase();return L.get('posts',[]).filter(p=>!bl.includes(p.user_id)&&(p.body||'').toLowerCase().includes(k)).sort((a,b)=>b.at.localeCompare(a.at))},
  async requests(me){const rq=L.get('freqs',[]);return rq.filter(x=>x[1]===me.id).map(x=>{const u=L.get('users',[]).find(u=>u.id===x[0]);return{id:x[0],username:u.username,full_name:u.full_name||'',avatar:u.avatar,at:x[2]}})},
@@ -171,9 +171,9 @@ const DB=LIVE?{
  async mentions(me,text){const ns=[...new Set((text.match(/@[\w\u0600-\u06FF]{3,20}/g)||[]).map(x=>x.slice(1)))];for(const u of L.get('users',[]).filter(u=>ns.includes(u.username)))await this._n(u.id,me,'mention')},
  async chatList(me){const ms=L.get('msgs',[]).filter(x=>x.sender===me.id||x.recipient===me.id).sort((a,b)=>b.at.localeCompare(a.at));const seen=new Map(),order=[];for(const x of ms){const p=x.sender===me.id?x.recipient:x.sender;if(!seen.has(p)){seen.set(p,x);order.push(p)}}
   const muted=new Set(L.get('mutes',[]).filter(x=>x[0]===me.id&&x[2]).map(x=>x[1]));
-  return order.map(peer=>{const x=seen.get(peer),u=L.get('users',[]).find(u=>u.id===peer)||{username:peer};return{peer,username:u.username,avatar:u.avatar||null,last:x.deleted?'Ø±Ø³Ø§ÙØ© ÙØ­Ø°ÙÙØ©':(x.audio?'ð¤ Ø±Ø³Ø§ÙØ© ØµÙØªÙØ©':(x.image&&!x.body?'ð· ØµÙØ±Ø©':x.body)),at:x.at,mine:x.sender===me.id,muted:muted.has(peer)}})},
+  return order.map(peer=>{const x=seen.get(peer),u=L.get('users',[]).find(u=>u.id===peer)||{username:peer};return{peer,username:u.username,avatar:u.avatar||null,last:x.deleted?'رسالة محذوفة':(x.audio?'🎤 رسالة صوتية':(x.image&&!x.body?'📷 صورة':x.body)),at:x.at,mine:x.sender===me.id,muted:muted.has(peer)}})},
  async chat(me,peer){return L.get('msgs',[]).filter(x=>(x.sender===me.id&&x.recipient===peer)||(x.sender===peer&&x.recipient===me.id)).sort((a,b)=>a.at.localeCompare(b.at)).map(x=>({id:x.id,sender:x.sender,mine:x.sender===me.id,body:x.deleted?'':x.body,image:x.deleted?null:x.image,audio:x.deleted?null:x.audio,adur:x.adur,deleted:x.deleted,read_at:x.read_at,at:x.at}))},
- async send(me,peer,body,image){const ms=L.get('msgs',[]);const o=L.get('users',[]).find(u=>u.id===peer)||{};const mut=L.get('follows',[]);const mutual=mut.some(f=>f[0]===me.id&&f[1]===peer)&&mut.some(f=>f[0]===peer&&f[1]===me.id);if(o.msg_privacy==='friends'&&!mutual)throw Error('Ø­Ø³Ø§Ø¨Ù Ø¨ÙÙØ¨Ù Ø±Ø³Ø§ÙÙ ÙÙ Ø§ÙØ£ØµØ¯ÙØ§Ø¡ Ø¨Ø³');const id=Date.now();ms.push({id,sender:me.id,recipient:peer,body:body||'',image:image||null,read_at:null,deleted:false,at:now()});L.set('msgs',ms);return id},
+ async send(me,peer,body,image){const ms=L.get('msgs',[]);const o=L.get('users',[]).find(u=>u.id===peer)||{};const mut=L.get('follows',[]);const mutual=mut.some(f=>f[0]===me.id&&f[1]===peer)&&mut.some(f=>f[0]===peer&&f[1]===me.id);if(o.msg_privacy==='friends'&&!mutual)throw Error('حسابه بيقبل رسايل من الأصدقاء بس');const id=Date.now();ms.push({id,sender:me.id,recipient:peer,body:body||'',image:image||null,read_at:null,deleted:false,at:now()});L.set('msgs',ms);return id},
  async sendVoice(me,peer,blob,dur){const url=await blobURL(blob);const ms=L.get('msgs',[]);const id=Date.now();ms.push({id,sender:me.id,recipient:peer,body:'',image:null,audio:url,adur:Math.round(dur||1),read_at:null,deleted:false,at:now()});L.set('msgs',ms);return id},
  async markRead(me,peer){L.set('msgs',L.get('msgs',[]).map(x=>x.sender===peer&&x.recipient===me.id&&!x.read_at?{...x,read_at:now()}:x))},
  async delMsg(m){L.set('msgs',L.get('msgs',[]).map(x=>x.id===m.id?{...x,deleted:true,body:'',image:null}:x))},
