@@ -363,6 +363,8 @@ function editPage(u){let av2=null,cv=null;$('#main').innerHTML=`<div class="card
  $('#cn').onclick=()=>shell();$('#sv').onclick=guard(async()=>{const n=$('#un').value.trim();if(!/^[\w\u0600-\u06FF]{3,20}$/.test(n))throw Error('اسم المستخدم 3-20 حرف بدون مسافات');await DB.saveProfile(me,{username:n,full_name:$('#fn2').value.trim(),bio:$('#bio').value,allow_comments:$('#ac').checked,avatar:av2,cover:cv});me=await DB.me();meP=null;toast('تم الحفظ');shell()})}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ===== Pages (feature B) =====
+function pickImage(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>res((i.files&&i.files[0])||null);i.click()})}
+
 let pagesQ='';
 async function pagesPage(q){
  if(q!==undefined)pagesQ=q;
@@ -390,14 +392,14 @@ async function pageView(id){
  ${p.isOwner?`<button class="btn ghost sm" id="pdel">حذف</button>`:`<button class="btn sm" id="pf">${p.following?'إلغاء المتابعة':'متابعة'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${p.followers||0}</b>متابع</div><div><b>${p.posts||0}</b>منشور</div></div>
  ${p.bio?`<div class="post-txt" style="margin-top:8px">${esc(p.bio)}</div>`:''}
- <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<label class="btn ghost sm">📷 الصورة<input id="pavi" type="file" accept="image/*" hidden></label><label class="btn ghost sm">🖼️ الغلاف<input id="pcvi" type="file" accept="image/*" hidden></label>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<button class="btn ghost sm" id="pavb">📷 الصورة</button><button class="btn ghost sm" id="pcvb">🖼️ الغلاف</button>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
  ${p.isOwner?`<div class="card"><textarea id="ptx" maxlength="2000" placeholder="اكتب منشور للصفحة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="ppub">نشر</button></div><p id="pper" style="color:var(--red)"></p></div>`:''}
  <div id="pposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#pback').onclick=()=>{location.hash='pages';pagesPage()};
  if($('#pf'))$('#pf').onclick=async()=>{const b=$('#pf');b.disabled=true;await DB.pageFollow(me,p);pageView(id)};
  if($('#pdel'))$('#pdel').onclick=async()=>{if(!confirm('حذف الصفحة وكل منشوراتها؟'))return;await DB.delPage(id);toast('تم حذف الصفحة');location.hash='pages';pagesPage()};
- if($('#pavi'))$('#pavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;($('#puper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{avatar_url:u});toast('تم تحديث صورة الصفحة');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
- if($('#pcvi'))$('#pcvi').onchange=async e=>{const f=e.target.files[0];if(!f)return;($('#puper')||{}).textContent='جاري رفع الغلاف...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{cover_url:u});toast('تم تحديث الغلاف');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الغلاف'}};
+ if($('#pavb'))$('#pavb').onclick=async()=>{const f=await pickImage();if(!f)return;($('#puper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{avatar_url:u});toast('تم تحديث صورة الصفحة');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
+ if($('#pcvb'))$('#pcvb').onclick=async()=>{const f=await pickImage();if(!f)return;($('#puper')||{}).textContent='جاري رفع الغلاف...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{cover_url:u});toast('تم تحديث الغلاف');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الغلاف'}};
  $('#pshare').onclick=async()=>{const url=location.origin+location.pathname+'#page='+id;
   try{if(navigator.share){await navigator.share({title:p.name,url:url})}else{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط')}}catch(e){}};
  if($('#ppub'))$('#ppub').onclick=async()=>{const b=$('#ppub');b.disabled=true;($('#pper')||{}).textContent='';
@@ -436,13 +438,13 @@ async function groupView(id){
  ${g.isOwner?`<button class="btn ghost sm" id="gdel">حذف</button>`:`<button class="btn sm" id="gj">${g.joined?'خروج من المجموعة':'انضمام'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${g.members||0}</b>عضو</div></div>
  ${g.about?`<div class="post-txt" style="margin-top:8px">${esc(g.about)}</div>`:''}
- <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="gback">→ كل المجموعات</button>${g.isOwner?`<label class="btn ghost sm">📷 الصورة<input id="gavi" type="file" accept="image/*" hidden></label>`:''}</div><p id="guper" class="mut small" style="color:var(--red)"></p></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="gback">→ كل المجموعات</button>${g.isOwner?`<button class="btn ghost sm" id="gavb">📷 الصورة</button>`:''}</div><p id="guper" class="mut small" style="color:var(--red)"></p></div>
  ${g.joined||g.isOwner?`<div class="card"><textarea id="gtx" maxlength="2000" placeholder="اكتب في المجموعة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="gpub">نشر</button></div><p id="gper" style="color:var(--red)"></p></div>`:`<div class="card center mut small">انضم للمجموعة عشان تنشر فيها</div>`}
  <div id="gposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#gback').onclick=()=>{location.hash='groups';groupsPage()};
  if($('#gj'))$('#gj').onclick=async()=>{const b=$('#gj');b.disabled=true;await DB.groupJoin(me,g);groupView(id)};
  if($('#gdel'))$('#gdel').onclick=async()=>{if(!confirm('حذف المجموعة وكل منشوراتها؟'))return;await DB.delGroup(id);toast('تم حذف المجموعة');location.hash='groups';groupsPage()};
- if($('#gavi'))$('#gavi').onchange=async e=>{const f=e.target.files[0];if(!f)return;($('#guper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){($('#guper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
+ if($('#gavb'))$('#gavb').onclick=async()=>{const f=await pickImage();if(!f)return;($('#guper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updateGroup(id,{avatar_url:u});toast('تم تحديث صورة المجموعة');groupView(id)}catch(er){($('#guper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
  if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;($('#gper')||{}).textContent='';
   try{await DB.addGroupPost(me,id,$('#gtx').value);groupView(id)}
   catch(e){($('#gper')||{}).textContent=e.message||'تعذر النشر';b.disabled=false}};
