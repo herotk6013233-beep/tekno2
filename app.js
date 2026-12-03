@@ -330,7 +330,7 @@ async function chatPage(peer){chatPeer=peer;const u=await DB.profile(me,peer);co
  sc()}
 const fwdBody=m=>m.body||(m.image?'📷 صورة':'');
 async function fwdPick(msg){if(!msg)return;if(msg.audio)return toast('الرسائل الصوتية مش بتتحوّل');
- const list=await DB.chatList(me);const wrap=document.createElement('div');wrap.className='emojiPop';wrap.style.cssText='left:50%;transform:translateX(-50%);top:14%;width:min(340px,92vw);max-height:60vh;overflow:auto;display:block;padding:12px';
+ const list=await Promise.all((await DB.chatList(me)).map(async c=>c.username?c:{...c,username:((await DB.profile(me,c.peer).catch(()=>null))||{}).username||'محادثة'}));const wrap=document.createElement('div');wrap.className='emojiPop';wrap.style.cssText='left:50%;transform:translateX(-50%);top:14%;width:min(340px,92vw);max-height:60vh;overflow:auto;display:block;padding:12px';
  wrap.innerHTML='<div class="name" style="margin-bottom:8px">حوّل الرسالة إلى</div>'+(list.length?list.map(c=>`<button type="button" class="btn ghost sm" data-f="${c.peer}" style="display:block;width:100%;margin-bottom:6px">${esc(c.username||'محادثة')}</button>`).join(''):'<div class="mut">مفيش محادثات</div>');
  document.body.append(wrap);
  wrap.querySelectorAll('[data-f]').forEach(b=>b.onclick=guard(async ev=>{ev.stopPropagation();await DB.send(me,b.dataset.f,fwdBody(msg),msg.image||undefined);wrap.remove();toast('تم التحويل ✅')}));
