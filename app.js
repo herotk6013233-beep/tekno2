@@ -20,7 +20,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const BAD=/(porn|sex|xxx|سكس|اباح|إباح|نيك)/i;
 let me=null,tab=new URLSearchParams(location.search).get('tab')||'home',uview=null,busy=false,OL=new Set(),chatPeer=null,typingCh=null;
 const av=(n,a,big)=>`<div class="av ${big?'big':''}">${a?`<img src="${esc(a)}">`:esc((n||'?')[0].toUpperCase())}</div>`;
-const ago=t=>{const m=(Date.now()-new Date(t))/6e4;return m<1?'الآن':m<60?`منذ ${m|0} د`:m<1440?`منذ ${m/60|0} س`:`منذ ${m/1440|0} يوم`};
+const ago=t=>{const en=(localStorage.getItem('t2_lang')==='en');const m=(Date.now()-new Date(t))/6e4;if(m<1)return en?'now':'الآن';if(m<60)return en?((m|0)+'m ago'):`منذ ${m|0} د`;if(m<1440)return en?((m/60|0)+'h ago'):`منذ ${m/60|0} س`;return en?((m/1440|0)+'d ago'):`منذ ${m/1440|0} يوم`};
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2500)};
 const guard=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message||'حصل خطأ')}};
 const mtxt=s=>esc(s).replace(/@([\w\u0600-\u06FF]{3,20})/g,'<a href="#" class="mn">\u2066@$1\u2069</a>').replace(/#([\w\u0600-\u06FF_]{2,30})/g,'<a href="#" class="ht">\u2066#$1\u2069</a>');
