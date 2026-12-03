@@ -167,7 +167,7 @@ const EMOJIS='😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 �
 function insEmoji(inp,ch){if(!inp)return;const s=inp.selectionStart==null?inp.value.length:inp.selectionStart,e=inp.selectionEnd==null?s:inp.selectionEnd;inp.value=inp.value.slice(0,s)+ch+inp.value.slice(e);try{inp.selectionStart=inp.selectionEnd=s+ch.length}catch(_){}inp.focus()}
 function emojiPick(btn,inp){if(!btn||!inp)return;btn.onclick=e=>{e.stopPropagation();e.preventDefault();document.querySelectorAll('.emojiPop').forEach(x=>x.remove());const pop=document.createElement('div');pop.className='emojiPop';pop.innerHTML=EMOJIS.map(x=>`<button type="button">${x}</button>`).join('');document.body.append(pop);const r=btn.getBoundingClientRect();pop.style.left=Math.max(6,Math.min(window.innerWidth-272,r.left-20))+'px';const top=r.top-pop.offsetHeight-6;pop.style.top=(top>8?top:r.bottom+6)+'px';pop.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();insEmoji(inp,b.textContent);pop.remove()});setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)}}
 function wireEmoji(root){(root||document).querySelectorAll('[data-emo]').forEach(b=>{const inp=b.parentElement&&b.parentElement.querySelector('input,textarea');if(inp)emojiPick(b,inp)})}
-function postHTML(p){const lk=p.likes.includes(me.id);const rk=p.reacts?((p.reacts.find(r=>r.u===me.id)||{}).k||(lk?'like':null)):(lk?'like':null);return`<div class="card" data-id="${p.id}"><div class="row" data-a="user" data-u="${p.user_id}" style="cursor:pointer">${av(p.username,p.avatar)}<div class="sp"><div class="name">${esc(p.username)}</div><div class="mut">${ago(p.at)}${p.edited?' · معدّل':''}</div></div></div>
+function postHTML(p){const lk=p.likes.includes(me.id);const rk=p.reacts?((p.reacts.find(r=>r.u===me.id)||{}).k||(lk?'like':null)):(lk?'like':null);return`<div class="card" data-id="${p.id}"><div class="row" data-a="user" data-u="${p.user_id}" style="cursor:pointer">${av(p.username,p.avatar)}<div class="sp"><div class="name">${esc(p.username)}${p.verified?' <span class="vb">✔</span>':''}</div><div class="mut">${ago(p.at)}${p.edited?' · معدّل':''}</div></div></div>
 ${p.body?`<div class="post-txt">${mtxt(p.body)}</div>`:''}${p.image?`<img class="post-img" src="${esc(p.image)}">`:''}
 <div class="acts"><button data-a="like" class="${rk?'on':''}">${rk?EMO[rk]:'👍'} ${p.likes.length}</button><button data-a="cm">💬 ${p.comments.length}</button><button data-a="share">↗ مشاركة</button><div class="sp"></div><button data-a="more">⋯</button></div>
 <div class="cmw" style="display:none">${cmHTML(p)}<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-emo="1">😊</button><input placeholder="اكتب تعليق" maxlength="500"><button class="btn sm" data-a="send">إرسال</button></div></div></div>`}
@@ -340,15 +340,26 @@ async function adminPage(){const m=$('#main');const rs=await DB.reports(me).catc
  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=guard(async()=>{const a=b.dataset.a;
   if(a=='ban'){if(!confirm('تحظر الحساب؟'))return;await DB.ban(me,b.dataset.u,true);toast('تم الحظر');adminPage()}
   else if(a=='delp'){if(!confirm('تحذف المنشور؟'))return;await DB.adminDelPost(me,b.dataset.p);toast('اتحذف');adminPage()}
-  else if(a=='ign'){await DB.adminDelReport(me,b.dataset.r);adminPage()}}))}
+  else if(a=='ign'){await DB.adminDelReport(me,b.dataset.r);adminPage()}}));
+ const vq=await DB.verifyReqs().catch(()=>[]);
+ m.insertAdjacentHTML('beforeend',`<div class="card"><div class="name" style="margin-bottom:4px">طلبات التوثيق</div>${vq.length?vq.map(q=>`<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><div class="sp"><div class="name">@${esc(q.username||'')}</div><div class="mut small">${esc(q.reason||'')} · ${ago(q.at)}</div></div><button class="btn sm" data-v="1" data-u="${q.user_id}" data-q="${q.id}">توثيق</button><button class="btn ghost sm" data-v="0" data-u="${q.user_id}" data-q="${q.id}">رفض</button></div>`).join(''):'<div class="mut small" style="margin-top:6px">مفيش طلبات توثيق</div>'}</div>`);
+ m.querySelectorAll('[data-v]').forEach(b=>b.onclick=guard(async()=>{b.disabled=true;await DB.setVerified(b.dataset.u,b.dataset.v=='1');await DB.resolveVerify(+b.dataset.q,b.dataset.v=='1'?'approved':'rejected');toast('تم');adminPage()}))}
 async function notifPage(){const m=$('#main');const pr=await DB.notifPrefs(me);
  m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name center" style="margin-bottom:6px">إعدادات الإشعارات</div>
  ${[['likes','الإعجابات'],['comments','التعليقات والردود'],['follows','المتابعات وطلبات الصداقة'],['mentions','المنشن']].map(([k,l])=>`<div class="pr"><span>${l}</span><input type="checkbox" data-k="${k}" style="width:22px;margin:0" ${pr[k]!==false?'checked':''}></div>`).join('')}
  <button class="btn" id="sv3" style="width:100%;margin-top:12px">حفظ</button><p class="small" style="margin-top:8px">لو قفلت نوع، مش هيوصلك إشعار منه.</p></div>`;
  $('#bk').onclick=()=>settingsPage();
  $('#sv3').onclick=guard(async()=>{const d={};m.querySelectorAll('[data-k]').forEach(c=>d[c.dataset.k]=c.checked);await DB.saveNotifPrefs(me,d);toast('تم الحفظ')})}
+async function verifyPage(){const r=await DB.myVerifyReq(me).catch(()=>null);const m=$('#main');
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div>
+ <div class="card"><div class="name">طلب توثيق</div><p class="small mut">التوثيق مجاني بالكامل. اكتب سبب الطلب والأدمن هيراجعه.</p>
+ ${r?`<div class="pr"><span>آخر طلب</span><b>${r.status=='pending'?'قيد المراجعة':r.status=='approved'?'تمت الموافقة':'مرفوض'}</b></div>`:''}
+ <textarea id="vr" maxlength="500" placeholder="اكتب سبب طلب التوثيق (10 حروف على الأقل)..."></textarea>
+ <button class="btn" id="vrs" style="width:100%;margin-top:8px">إرسال الطلب</button><p id="verr" style="color:var(--red)"></p></div>`;
+ $('#bk').onclick=()=>settingsPage();
+ $('#vrs').onclick=guard(async()=>{const t=$('#vr').value.trim();if(t.length<10)return ($('#verr')||{}).textContent='اكتب 10 حروف على الأقل';await DB.requestVerify(me,'profile',t);toast('تم إرسال الطلب ✅');verifyPage()})}
 function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card" style="padding:6px 14px">
- ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
+ ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['طلب توثيق','vfy'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
  <div class="card center"><button class="btn ghost" id="lo2">تسجيل الخروج</button></div><div class="card"><div class="name" style="color:var(--red)">حذف الحساب</div><p class="small">ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا. مفيش رجوع.</p><button class="btn ghost" id="delacc" style="width:100%;color:var(--red);border-color:var(--red)">حذف الحساب نهائيًا</button></div>`;
  $('#bk').onclick=()=>shell();$('#lo2').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
  $('#delacc').onclick=guard(async()=>{const w=prompt('اكتب كلمة: حذف');if(w!=='حذف')return;toast('جاري حذف الحساب...');await DB.deleteAccount(me);me=null;meP=null;toast('اتحذف الحساب');auth()});
@@ -356,6 +367,7 @@ function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 
   if(k=='edit'){const u=await DB.profile(me,me.id);editPage(u)}
   else if(k=='priv')privacyPage();
   else if(k=='adm')adminPage();
+  else if(k=='vfy')verifyPage();
   else if(k=='not')notifPage();
   else if(k=='look'){const on=document.documentElement.dataset.theme=='light';document.documentElement.dataset.theme=on?'':'light';localStorage.setItem('t2_theme',on?'':'light');toast(on?'الوضع الليلي اتقفل':'الوضع النهاري اتفعل')}
   else if(k=='bio'){if(bioOn(me.id)){await bioDisable();toast('الفتح السريع اتقفل')}else{await bioEnable();toast('اتفعّل: هتقدر تفتح بالبصمة أو الوش')}}
