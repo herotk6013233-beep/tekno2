@@ -151,7 +151,22 @@ const EN={
 'أفضل المنشورات':'Top posts',
 '(بدون نص)':'(no text)',
 'لا منشورات بعد':'No posts yet',
-'مشاهدة':'views'
+'مشاهدة':'views',
+'طلب توثيق':'Verification request',
+'توثيق':'Verify',
+'رفض':'Reject',
+'طلبات التوثيق':'Verification requests',
+'مفيش طلبات توثيق':'No verification requests',
+'قيد المراجعة':'Under review',
+'تمت الموافقة':'Approved',
+'مرفوض':'Rejected',
+'آخر طلب':'Last request',
+'إرسال الطلب':'Send request',
+'التعليقات':'Comments',
+'اكتب 10 حروف على الأقل':'Write at least 10 characters',
+'تم إرسال الطلب ✅':'Request sent ✅',
+'التوثيق مجاني بالكامل. اكتب سبب الطلب والأدمن هيراجعه.':'Verification is free. Write your reason and an admin will review it.',
+'اكتب سبب طلب التوثيق (10 حروف على الأقل)...':'Write the reason for your request (10+ characters)...'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
 function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
