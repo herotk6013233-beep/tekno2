@@ -266,7 +266,7 @@ async function dashPage(uid){const s=await DB.stats(me,uid||me.id);const mx=Math
  m.innerHTML=`<div class="card"><div class="row"><button class="btn ghost sm" id="dbk">→ رجوع</button><div class="sp name">لوحة المنشئ</div></div>
  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${[['المشاهدات',s.views],['الإعجابات',s.likes],['التعليقات',s.comments],['المتابعون',s.followers],['المنشورات',s.posts]].map(([k,v])=>`<div class="card center" style="flex:1;min-width:88px;padding:10px"><div class="name" style="font-size:18px">${v}</div><div class="mut small">${k}</div></div>`).join('')}</div>
  <div class="name" style="margin-top:16px">المشاهدات — آخر 14 يوم</div>
- <div class="row" style="align-items:flex-end;gap:3px;height:84px;margin-top:8px">${s.days.map(d=>`<div title="${d.d}: ${d.v} مشاهدة" style="flex:1;background:var(--ac);height:${Math.max(3,Math.round(d.v/mx*80))}px;border-radius:4px;min-width:6px"></div>`).join('')}</div>
+ <div class="row" style="align-items:flex-end;gap:3px;height:84px;margin-top:8px">${s.days.map(d=>`<div title="${d.d}: ${d.v} مشاهدة" style="flex:1;background:var(--cy,#2f8fff);height:${Math.max(3,Math.round(d.v/mx*80))}px;border-radius:4px;min-width:6px"></div>`).join('')}</div>
  <div class="name" style="margin-top:16px">أفضل المنشورات</div>
  ${s.top.length?s.top.map(t=>`<div class="row" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)"><div class="sp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.body||'(بدون نص)')}</div><span class="mut small">👁 ${t.views} · ❤️ ${t.likes} · 💬 ${t.comments}</span></div>`).join(''):'<div class="mut small" style="margin-top:6px">لا منشورات بعد</div>'}
  </div>`;
