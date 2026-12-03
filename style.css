@@ -144,3 +144,8 @@ html[data-theme=light] .offbar{background:#c2410c}
 .repbar{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:0 10px 6px;background:rgba(255,255,255,.08);border-radius:10px;font-size:13px}
 .pinbar{display:flex;align-items:center;gap:8px;margin:0 12px 6px;padding:6px 10px;background:rgba(255,255,255,.08);border-radius:10px;font-size:13px}
 .sticker{font-size:52px;line-height:1.1;padding:2px 0}
+
+.sheetPop{position:fixed;z-index:9999;background:var(--card,#0b1730);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);left:50%;transform:translateX(-50%);top:10%;width:min(400px,94vw);max-height:72vh;overflow:auto}
+.sheetPop .row{margin-top:8px}
+.sheetPop input{width:100%}
+.sheetPop button{font-size:14px}
