@@ -23,6 +23,15 @@ const DB=LIVE?{
  async edit(p,body){await sb.from('posts').update({body,edited:true}).eq('id',p.id)},
  async del(p){await sb.from('posts').delete().eq('id',p.id)},
  async like(me,p){if(p.likes.includes(me.id))await sb.from('likes').delete().match({post_id:p.id,user_id:me.id});else{await sb.from('likes').upsert({post_id:p.id,user_id:me.id},{ignoreDuplicates:true});if(p.user_id!==me.id)await sb.from('notifications').insert({user_id:p.user_id,actor:me.id,kind:'like',post_id:p.id})}},
+ async myInvite(me){const{data}=await sb.from('profiles').select('invite_code').eq('id',me.id).maybeSingle();return(data||{}).invite_code||''},
+ async referralStats(me){const{data:rs}=await sb.from('profiles').select('id,created_at').eq('referred_by',me.id);const rows=rs||[];const ids=rows.map(r=>r.id);let active=0,posted=0;
+  if(ids.length){const{data:ps}=await sb.from('posts').select('user_id').in('user_id',ids);const cnt={};ids.forEach(i=>cnt[i]=0);(ps||[]).forEach(p=>{cnt[p.user_id]=(cnt[p.user_id]||0)+1});
+   const now=Date.now();ids.forEach(i=>{const r=rows.find(x=>x.id===i);const age=now-new Date(r.created_at).getTime();if((cnt[i]||0)>=2&&age>=3*864e5)active++});posted=ids.filter(i=>(cnt[i]||0)>0).length}
+  const{data:mp}=await sb.from('profiles').select('created_at,is_verified').eq('id',me.id).maybeSingle();
+  const{count:pc}=await sb.from('posts').select('*',{count:'exact',head:true}).eq('user_id',me.id);
+  let rc=0;try{const r=await sb.from('reports').select('*',{count:'exact',head:true}).eq('reported_user',me.id).eq('status','open');rc=r.count||0}catch(e){}
+  const days=Math.floor((Date.now()-new Date((mp||{}).created_at||Date.now()).getTime())/864e5);
+  return{total:rows.length,active,posted,posts:pc||0,openReports:rc,days,verified:!!(mp||{}).is_verified,eligible:active>=20&&days>=14&&(pc||0)>=5&&rc===0}},
  async pageView(me,pageId){if(!me||!pageId)return;try{await sb.from('page_views').upsert({page_id:pageId,user_id:me.id},{ignoreDuplicates:true})}catch(e){}},
  async pageStats(me,pageId){const q=(t,c,v)=>sb.from(t).select('*',{count:'exact',head:true}).eq(c,v);
   const[fo,po]=await Promise.all([q('page_followers','page_id',pageId),q('page_posts','page_id',pageId)]);
@@ -181,6 +190,8 @@ const DB=LIVE?{
  async del(p){L.set('posts',L.get('posts',[]).filter(x=>x.id!==p.id))},
  async _n(to,a,kind){if(to===a.id)return;const pr=L.get('nprefs',null);if(pr){if((kind=='like'||kind=='vlike')&&pr.likes===false)return;if((kind=='comment'||kind=='reply'||kind=='vcomment')&&pr.comments===false)return;if((kind=='follow'||kind=='follow_req'||kind=='follow_accept')&&pr.follows===false)return;if(kind=='mention'&&pr.mentions===false)return;}const n=L.get('notifs',[]);n.push({to,kind,u:a.username,seen:false,at:now()});L.set('notifs',n)},
  async like(me,p){const ps=L.get('posts',[]),q=ps.find(x=>x.id===p.id);const i=q.likes.indexOf(me.id);if(i>=0)q.likes.splice(i,1);else{q.likes.push(me.id);await this._n(q.user_id,me,'like')}L.set('posts',ps)},
+ async myInvite(me){const us=L.get('users',[]);const u=us.find(x=>x.id===me.id);if(u&&!u.invite_code){u.invite_code=('T'+String(Math.random()).slice(2,9)).toUpperCase();L.set('users',us)}return (u||{}).invite_code||''},
+ async referralStats(me){return{total:0,active:0,posted:0,posts:0,openReports:0,days:0,verified:!!(me||{}).is_verified,eligible:false}},
  async pageView(me,pageId){const pv=L.get('pviews',[]);if(!pv.some(x=>x[0]===pageId&&x[1]===me.id)){pv.push([pageId,me.id,now()]);L.set('pviews',pv)}},
  async pageStats(me,pageId){const pf=L.get('pfollows',[]),pp=L.get('pposts',[]).filter(x=>x.page_id===pageId);const days=[];for(let i=13;i>=0;i--)days.push({d:new Date(Date.now()-i*864e5).toISOString().slice(0,10),v:0});
   return{followers:pf.filter(x=>x[0]===pageId).length,posts:pp.length,views:L.get('pviews',[]).filter(x=>x[0]===pageId).length,days,recent:pp.slice(-5).reverse().map(x=>({id:x.id,body:(x.body||'').slice(0,70)}))}},
