@@ -135,3 +135,6 @@ nav button{font-size:10.5px}
 html[data-theme=light] .reel{background:#fff}
 .offbar{position:fixed;top:0;left:0;right:0;z-index:200;background:#b45309;color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:7px 10px}
 html[data-theme=light] .offbar{background:#c2410c}
+.emojiPop{position:fixed;z-index:9999;background:var(--card,#fff);border:1px solid rgba(0,0,0,.12);border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:266px}
+.emojiPop button{background:none;border:0;font-size:22px;line-height:1;padding:4px;cursor:pointer;border-radius:8px}
+.emojiPop button:hover{background:rgba(0,0,0,.07)}
