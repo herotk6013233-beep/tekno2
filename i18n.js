@@ -180,7 +180,11 @@ const EN={
 'عمر الحساب':'Account age',
 'حسابك موثّق ✔':'Your account is verified ✔',
 'مبروك! حسابك اتوثّق ✔':'Congrats! Your account is verified ✔',
-'انسخ اللينك يدويًا':'Copy the link manually'
+'انسخ اللينك يدويًا':'Copy the link manually',
+'الوضع الاحترافي':'Professional mode',
+'الوضع الاحترافي اتفعّل':'Professional mode on',
+'الوضع الاحترافي اتقفل':'Professional mode off',
+'🎟 دعوة أصدقاء':'🎟 Invite friends'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
 function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
