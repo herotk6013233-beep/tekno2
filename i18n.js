@@ -121,7 +121,29 @@ const EN={
 'المجموعات':'Groups',
 'لوحة الأدمن':'Admin panel',
 'تسجيل الخروج':'Log out',
-'حسابي':'Profile'
+'حسابي':'Profile',
+'المنشورات':'Posts',
+'أصدقاء':'Friends',
+'حساب خاص':'Private account',
+'تغيير كلمة السر':'Change password',
+'تغيير':'Change',
+'موافقة على طلبات المتابعة':'Approve follow requests',
+'من يمكنه مراسلتك؟':'Who can message you?',
+'من يمكنه رؤية منشوراتك؟':'Who can see your posts?',
+'مسح الكل':'Clear all',
+'مجموعات ومنتديات':'Groups and forums',
+'لا محظورين':'No blocked accounts',
+'علّق على منشورك':'commented on your post',
+'أعجب بمنشورك':'liked your post',
+'صفحات عامة للمشاريع والمتاجر والمجتمعات — أي حد يقدر يتابعها.':'Public pages for projects, shops and communities - anyone can follow.',
+'ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا. مفيش رجوع.':'This permanently deletes your account, posts, messages and photos. There is no undo.',
+'انضم عشان تنشر فيها':'Join to post in it',
+'المحظورون':'Blocked accounts',
+'إخفاء حالة الاتصال':'Hide online status',
+'ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا':'This permanently deletes your account, posts, messages and photos',
+'مفيش رجوع':'there is no undo',
+'صورة الصفحة':'Page photo',
+'صورة المجموعة':'Group photo'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
 function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
@@ -138,7 +160,7 @@ function applyLang(root){
     if(skip(p))continue;
     var key=n.nodeValue.trim(),e=EN[key];
     if(e){n.nodeValue=n.nodeValue.replace(key,e);continue}
-    var PH=[['مشاركة','Share'],['متابع ','follower ']];
+    var PH=[['مشاركة','Share'],['متابع ','follower '],['الإشعارات (','Notifications ('],['→ رجوع','→ Back'],['📷 صورة الصفحة','📷 Page photo'],['📷 صورة المجموعة','📷 Group photo']];
     for(var z=0;z<PH.length;z++){if(n.nodeValue.indexOf(PH[z][0])>=0)n.nodeValue=n.nodeValue.split(PH[z][0]).join(PH[z][1])}
   }
   if(en&&root.querySelectorAll)root.querySelectorAll('[placeholder],[title]').forEach(function(el){
