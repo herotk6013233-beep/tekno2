@@ -106,7 +106,7 @@ addEventListener('offline',()=>offbar(true));
 addEventListener('online',()=>{offbar(false);toast('رجع الاتصال ✅')});
 addEventListener('unhandledrejection',e=>{const m=e&&e.reason&&e.reason.message;if(m&&!/AbortError|Failed to fetch/i.test(m))toast(m)});
 async function boot(){if(!navigator.onLine)offbar(true);if(new URLSearchParams(location.search).get('theme')=='light'||localStorage.getItem('t2_theme')=='light')document.documentElement.dataset.theme='light';
- splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h=='pages')pagesPage();else if(h.startsWith('page='))pageView(+h.slice(5));else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
+ splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h=='pages')pagesPage();else if(h.startsWith('page='))pageView(+h.slice(5));else if(h=='groups')groupsPage();else if(h.startsWith('group='))groupView(+h.slice(6));else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
 function head(t,back){return`<header>${back?'<button class="btn ghost sm" id="bk">→</button>':''}<div class="logo">${t||'تكنو 2'}</div><div class="mut">${me?'@'+esc(me.username):''}</div></header>`}
 function auth(mode='login',err=''){A.innerHTML=`<div class="hero"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"></div>
 <div class="card"><div class="tabs"><button class="btn ${mode=='login'?'':'ghost'} sm" id="m1">${I.login}دخول</button><button class="btn ${mode=='signup'?'':'ghost'} sm" id="m2">${I.plus}حساب جديد</button></div>
@@ -150,7 +150,7 @@ let meP=null,pq='';
  <div class="card side"><div class="name" style="display:flex;gap:6px;align-items:center">المنشورات المميزة ${I.star}</div><div class="mut center" style="padding:16px 0">لا توجد منشورات بعد.</div></div></aside>
 <main id="main"></main>
 <aside class="lft wide"><div class="card side center"><img class="logo-img" src="logo-header.webp" alt="تكنو 2" style="width:100%"><p class="mut" style="margin-top:2px">شارك لحظاتك مع أصحابك</p><div class="row" style="margin-top:10px;justify-content:center"><button class="btn sm" id="q1">${I.add}نشر</button><button class="btn ghost sm" id="q2">حسابي</button></div><p class="small" style="margin-top:10px"><a href="#" id="q3">الشروط</a> · <a href="#" id="q4">الخصوصية</a></p></div></aside></div>
-<nav>${[['home',I.home,'الرئيسية'],['videos',I.vid,'فيديوهات'],['add',I.add,'نشر'],['chats',I.chat,'محادثات'],['notif',I.bell,'إشعارات'],['pages','📄','صفحات'],['me',I.user,'حسابي']].map(([k,i,l])=>`<button data-t="${k}" class="${tab==k?'on':''}"><span>${i}</span>${l}${k=='notif'&&ns?`<b class="badge">${ns}</b>`:''}${k=='chats'&&UN?`<b class="badge">${UN}</b>`:''}</button>`).join('')}</nav>`;
+<nav>${[['home',I.home,'الرئيسية'],['videos',I.vid,'فيديوهات'],['add',I.add,'نشر'],['chats',I.chat,'محادثات'],['notif',I.bell,'إشعارات'],['pages','📄','مجتمع'],['me',I.user,'حسابي']].map(([k,i,l])=>`<button data-t="${k}" class="${tab==k?'on':''}"><span>${i}</span>${l}${k=='notif'&&ns?`<b class="badge">${ns}</b>`:''}${k=='chats'&&UN?`<b class="badge">${UN}</b>`:''}</button>`).join('')}</nav>`;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;uview=null;shell()});
  const go=t=>{tab=t;uview=null;shell()};
  $('#wb').onclick=()=>go('notif');$('#wa').onclick=()=>go('me');$('#hb').onclick=()=>document.body.classList.toggle('hideL');if($('#ws'))$('#ws').onclick=()=>go('people');
@@ -366,9 +366,10 @@ let pagesQ='';
 async function pagesPage(q){
  if(q!==undefined)pagesQ=q;
  const m=$('#main');
- m.innerHTML=`<div class="card"><div class="name">الصفحات</div><p class="mut small">صفحات عامة للمشاريع والمتاجر والمجتمعات — أي حد يقدر يتابعها.</p><div class="row" style="margin-top:8px"><input id="pq2" placeholder="ابحث باسم الصفحة" style="flex:1" value="${esc(pagesQ)}"><button class="btn sm" id="ps">بحث</button></div></div>
+ m.innerHTML=`<div class="card" style="padding:8px 12px"><div class="tabs"><button class="btn sm">صفحات</button><button class="btn ghost sm" id="gtab">مجموعات</button></div></div><div class="card"><div class="name">الصفحات</div><p class="mut small">صفحات عامة للمشاريع والمتاجر والمجتمعات — أي حد يقدر يتابعها.</p><div class="row" style="margin-top:8px"><input id="pq2" placeholder="ابحث باسم الصفحة" style="flex:1" value="${esc(pagesQ)}"><button class="btn sm" id="ps">بحث</button></div></div>
  <div class="card"><div class="name">اعمل صفحة جديدة</div><input id="pn" maxlength="60" placeholder="اسم الصفحة (3 حروف على الأقل)"><input id="pc" maxlength="30" placeholder="التصنيف: متجر، مطعم، مجتمع..."><textarea id="pb" maxlength="200" placeholder="نبذة قصيرة عن الصفحة"></textarea><button class="btn" id="pcr" style="width:100%;margin-top:8px">إنشاء الصفحة</button><p id="per" style="color:var(--red);margin-top:6px"></p></div>
  <div id="plist"><div class="card center mut">جاري التحميل...</div></div>`;
+ $('#gtab').onclick=()=>groupsPage();
  $('#ps').onclick=()=>pagesPage($('#pq2').value.trim());
  $('#pq2').onkeydown=e=>{if(e.key=='Enter')$('#ps').click()};
  $('#pcr').onclick=async()=>{const b=$('#pcr');b.disabled=true;$('#per').textContent='';
@@ -403,5 +404,47 @@ async function pageView(id){
   box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(p.name)}</div><div class="mut small">${ago(x.at)}</div></div>${p.isOwner?`<button class="btn ghost sm" data-dpp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}${x.image?`<img class="post-img" src="${esc(x.image)}">`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات على الصفحة لسه</div>';
   box.querySelectorAll('[data-dpp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delPagePost(+bt.dataset.dpp);pageView(id)});
  }catch(e){$('#pposts').innerHTML='<div class="card center mut">تعذر تحميل المنشورات</div>'}
+}
+// ===== Groups / forums (feature C) =====
+let groupsQ='';
+async function groupsPage(q){
+ if(q!==undefined)groupsQ=q;
+ const m=$('#main');
+ m.innerHTML=`<div class="card" style="padding:8px 12px"><div class="tabs"><button class="btn ghost sm" id="ptab">صفحات</button><button class="btn sm">مجموعات</button></div></div>
+ <div class="card"><div class="name">المجموعات</div><p class="mut small">مجموعات ومنتديات — انضم عشان تنشر فيها.</p><div class="row" style="margin-top:8px"><input id="gq" placeholder="ابحث باسم المجموعة" style="flex:1" value="${esc(groupsQ)}"><button class="btn sm" id="gs">بحث</button></div></div>
+ <div class="card"><div class="name">اعمل مجموعة جديدة</div><input id="gn" maxlength="60" placeholder="اسم المجموعة (3 حروف على الأقل)"><input id="gc" maxlength="30" placeholder="التصنيف: رياضة، تقنية، دراسة..."><textarea id="ga" maxlength="300" placeholder="عن إيه المجموعة؟"></textarea><button class="btn" id="gcr" style="width:100%;margin-top:8px">إنشاء المجموعة</button><p id="ger" style="color:var(--red);margin-top:6px"></p></div>
+ <div id="glist"><div class="card center mut">جاري التحميل...</div></div>`;
+ $('#ptab').onclick=()=>pagesPage();
+ $('#gs').onclick=()=>groupsPage($('#gq').value.trim());
+ $('#gq').onkeydown=e=>{if(e.key=='Enter')$('#gs').click()};
+ $('#gcr').onclick=async()=>{const b=$('#gcr');b.disabled=true;$('#ger').textContent='';
+  try{const g=await DB.createGroup(me,$('#gn').value,$('#ga').value,$('#gc').value);toast('تم إنشاء المجموعة');location.hash='group='+g.id;groupView(g.id)}
+  catch(e){$('#ger').textContent=e.message||'تعذر إنشاء المجموعة';b.disabled=false}};
+ try{const gs=await DB.groups(me,groupsQ);const box=$('#glist');
+  box.innerHTML=gs.length?gs.map(g=>`<div class="card" data-g="${g.id}" style="cursor:pointer"><div class="row">${av(g.name,'')}<div class="sp"><div class="name">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')}${g.joined?' · عضو':''}</div></div><button class="btn sm" data-gj="${g.id}">${g.joined?'خروج':'انضمام'}</button></div>${g.about?`<div class="post-txt">${esc(g.about)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش مجموعات لسه — اعمل أول مجموعة</div>';
+  box.querySelectorAll('[data-g]').forEach(el2=>el2.onclick=e=>{if(e.target.dataset.gj)return;location.hash='group='+el2.dataset.g;groupView(+el2.dataset.g)});
+  box.querySelectorAll('[data-gj]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const g=gs.find(x=>x.id===+bt.dataset.gj);bt.disabled=true;await DB.groupJoin(me,g);groupsPage(groupsQ)});
+ }catch(e){$('#glist').innerHTML='<div class="card center mut">تعذر تحميل المجموعات</div>'}
+}
+async function groupView(id){
+ const m=$('#main');m.innerHTML='<div class="card center mut">جاري التحميل...</div>';
+ let g;try{g=await DB.group(me,id)}catch(e){m.innerHTML='<div class="card center mut">المجموعة مش موجودة</div>';return}
+ m.innerHTML=`<div class="card"><div class="row">${av(g.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(g.name)}</div><div class="mut small">${esc(g.category||'مجموعة')} · بيديرها ${esc(g.owner_name||'')}</div></div>
+ ${g.isOwner?`<button class="btn ghost sm" id="gdel">حذف</button>`:`<button class="btn sm" id="gj">${g.joined?'خروج من المجموعة':'انضمام'}</button>`}</div>
+ <div class="stats" style="margin-top:10px"><div><b>${g.members||0}</b>عضو</div></div>
+ ${g.about?`<div class="post-txt" style="margin-top:8px">${esc(g.about)}</div>`:''}
+ <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="gback">→ كل المجموعات</button></div></div>
+ ${g.joined||g.isOwner?`<div class="card"><textarea id="gtx" maxlength="2000" placeholder="اكتب في المجموعة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="gpub">نشر</button></div><p id="gper" style="color:var(--red)"></p></div>`:`<div class="card center mut small">انضم للمجموعة عشان تنشر فيها</div>`}
+ <div id="gposts"><div class="card center mut">جاري التحميل...</div></div>`;
+ $('#gback').onclick=()=>{location.hash='groups';groupsPage()};
+ if($('#gj'))$('#gj').onclick=async()=>{const b=$('#gj');b.disabled=true;await DB.groupJoin(me,g);groupView(id)};
+ if($('#gdel'))$('#gdel').onclick=async()=>{if(!confirm('حذف المجموعة وكل منشوراتها؟'))return;await DB.delGroup(id);toast('تم حذف المجموعة');location.hash='groups';groupsPage()};
+ if($('#gpub'))$('#gpub').onclick=async()=>{const b=$('#gpub');b.disabled=true;$('#gper').textContent='';
+  try{await DB.addGroupPost(me,id,$('#gtx').value);groupView(id)}
+  catch(e){$('#gper').textContent=e.message||'تعذر النشر';b.disabled=false}};
+ try{const ps=await DB.groupPosts(id);const box=$('#gposts');
+  box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(x.username)}</div><div class="mut small">${ago(x.at)}</div></div>${(x.username===(me.username||''))||g.isOwner?`<button class="btn ghost sm" data-dgp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات في المجموعة لسه</div>';
+  box.querySelectorAll('[data-dgp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delGroupPost(+bt.dataset.dgp);groupView(id)});
+ }catch(e){$('#gposts').innerHTML='<div class="card center mut">تعذر تحميل المنشورات</div>'}
 }
 boot();
