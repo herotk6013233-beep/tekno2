@@ -397,8 +397,8 @@ async function adminPage(){const m=$('#main');const rs=await DB.reports(me).catc
   else if(a=='delp'){if(!confirm('تحذف المنشور؟'))return;await DB.adminDelPost(me,b.dataset.p);toast('اتحذف');adminPage()}
   else if(a=='ign'){await DB.adminDelReport(me,b.dataset.r);adminPage()}}));
  const vq=await DB.verifyReqs().catch(()=>[]);
- m.insertAdjacentHTML('beforeend',`<div class="card"><div class="name" style="margin-bottom:4px">طلبات التوثيق</div>${vq.length?vq.map(q=>`<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><div class="sp"><div class="name">@${esc(q.username||'')}</div><div class="mut small">${esc(q.reason||'')} · ${ago(q.at)}</div></div><button class="btn sm" data-v="1" data-u="${q.user_id}" data-q="${q.id}">توثيق</button><button class="btn ghost sm" data-v="0" data-u="${q.user_id}" data-q="${q.id}">رفض</button></div>`).join(''):'<div class="mut small" style="margin-top:6px">مفيش طلبات توثيق</div>'}</div>`);
- m.querySelectorAll('[data-v]').forEach(b=>b.onclick=guard(async()=>{b.disabled=true;await DB.setVerified(b.dataset.u,b.dataset.v=='1');await DB.resolveVerify(+b.dataset.q,b.dataset.v=='1'?'approved':'rejected');toast('تم');adminPage()}))}
+ m.insertAdjacentHTML('beforeend',`<div class="card"><div class="name" style="margin-bottom:4px">طلبات التوثيق</div>${vq.length?vq.map(q=>`<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><div class="sp"><div class="name">@${esc(q.username||'')} ${q.page_id?`<span class="mut small">· صفحة #${q.page_id}</span>`:''}</div><div class="mut small">${esc(q.reason||'')} · ${ago(q.at)}</div></div><button class="btn sm" data-v="1" data-u="${q.user_id}" data-pg="${q.page_id||''}" data-q="${q.id}">توثيق</button><button class="btn ghost sm" data-v="0" data-u="${q.user_id}" data-pg="${q.page_id||''}" data-q="${q.id}">رفض</button></div>`).join(''):'<div class="mut small" style="margin-top:6px">مفيش طلبات توثيق</div>'}</div>`);
+ m.querySelectorAll('[data-v]').forEach(b=>b.onclick=guard(async()=>{b.disabled=true;if(b.dataset.pg)await DB.setPageVerified(+b.dataset.pg,b.dataset.v=='1');else await DB.setVerified(b.dataset.u,b.dataset.v=='1');await DB.resolveVerify(+b.dataset.q,b.dataset.v=='1'?'approved':'rejected');toast('تم');adminPage()}))}
 async function notifPage(){const m=$('#main');const pr=await DB.notifPrefs(me);
  m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name center" style="margin-bottom:6px">إعدادات الإشعارات</div>
  ${[['likes','الإعجابات'],['comments','التعليقات والردود'],['follows','المتابعات وطلبات الصداقة'],['mentions','المنشن']].map(([k,l])=>`<div class="pr"><span>${l}</span><input type="checkbox" data-k="${k}" style="width:22px;margin:0" ${pr[k]!==false?'checked':''}></div>`).join('')}
@@ -489,6 +489,12 @@ async function pagesPage(q){
   box.querySelectorAll('[data-pf]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const p=ps.find(x=>x.id===+bt.dataset.pf);bt.disabled=true;await DB.pageFollow(me,p);pagesPage(pagesQ)});
  }catch(e){$('#plist').innerHTML='<div class="card center mut">تعذر تحميل الصفحات</div>'}
 }
+async function pageVerifySheet(pid){const wrap=document.createElement('div');wrap.className='sheetPop';
+ wrap.innerHTML=`<div class="row"><div class="name">توثيق الصفحة</div><div class="sp"></div><button class="btn ghost sm" id="pvc">✕</button></div><div class="mut small" style="margin-top:6px">التوثيق مجاني. اكتب سبب الطلب والأدمن هيراجعه.</div><textarea id="pvr" maxlength="500" placeholder="سبب طلب التوثيق (10 حروف على الأقل)..." style="margin-top:8px;width:100%"></textarea><button class="btn" id="pvg" style="margin-top:10px;width:100%">إرسال الطلب</button>`;
+ document.body.append(wrap);
+ wrap.querySelector('#pvc').onclick=()=>wrap.remove();
+ wrap.querySelector('#pvg').onclick=guard(async()=>{const v=wrap.querySelector('#pvr').value.trim();if(v.length<10)return toast('اكتب 10 حروف على الأقل');await DB.requestVerify(me,'page',v,pid);wrap.remove();toast('تم إرسال طلب توثيق الصفحة ✅')})}
+
 async function pageDash(pageId){const s=await DB.pageStats(me,pageId);const mx=Math.max(1,...s.days.map(d=>d.v));const m=$('#main');
  m.innerHTML=`<div class="card"><div class="row"><button class="btn ghost sm" id="pdbk">→ رجوع</button><div class="sp name">لوحة الصفحة</div></div>
  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${[['المشاهدات',s.views],['المتابعون',s.followers],['المنشورات',s.posts]].map(([k,v])=>`<div class="card center" style="flex:1;min-width:88px;padding:10px"><div class="name" style="font-size:18px">${v}</div><div class="mut small">${k}</div></div>`).join('')}</div>
@@ -506,11 +512,12 @@ async function pageView(id){
  ${p.isOwner?`<button class="btn ghost sm" id="pdel">حذف</button>`:`<button class="btn sm" id="pf">${p.following?'إلغاء المتابعة':'متابعة'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${p.followers||0}</b>متابع</div><div><b>${p.posts||0}</b>منشور</div></div>
  ${p.bio?`<div class="post-txt" style="margin-top:8px">${esc(p.bio)}</div>`:''}
- <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<button class="btn ghost sm" id="pdb">📊 لوحة الصفحة</button><button class="btn ghost sm" id="pavb">📷 الصورة</button><button class="btn ghost sm" id="pcvb">🖼️ الغلاف</button>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<button class="btn ghost sm" id="pdb">📊 لوحة الصفحة</button>${!p.is_verified?`<button class="btn ghost sm" id="pvfy">✅ توثيق الصفحة</button>`:''}<button class="btn ghost sm" id="pavb">📷 الصورة</button><button class="btn ghost sm" id="pcvb">🖼️ الغلاف</button>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
  ${p.isOwner?`<div class="card"><textarea id="ptx" maxlength="2000" placeholder="اكتب منشور للصفحة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="ppub">نشر</button></div><p id="pper" style="color:var(--red)"></p></div>`:''}
  <div id="pposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#pback').onclick=()=>{location.hash='pages';pagesPage()};
  if($('#pdb'))$('#pdb').onclick=()=>pageDash(id);
+ const pv=$('#pvfy');if(pv)pv.onclick=()=>pageVerifySheet(id);
  try{if(!p.isOwner)DB.pageView(me,id).catch(()=>{})}catch(e){}
  if($('#pf'))$('#pf').onclick=async()=>{const b=$('#pf');b.disabled=true;await DB.pageFollow(me,p);pageView(id)};
  if($('#pdel'))$('#pdel').onclick=async()=>{if(!confirm('حذف الصفحة وكل منشوراتها؟'))return;await DB.delPage(id);toast('تم حذف الصفحة');location.hash='pages';pagesPage()};
