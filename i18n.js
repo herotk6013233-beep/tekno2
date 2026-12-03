@@ -143,7 +143,15 @@ const EN={
 'ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا':'This permanently deletes your account, posts, messages and photos',
 'مفيش رجوع':'there is no undo',
 'صورة الصفحة':'Page photo',
-'صورة المجموعة':'Group photo'
+'صورة المجموعة':'Group photo',
+'لوحة المنشئ':'Creator dashboard',
+'المشاهدات':'Views',
+'المتابعون':'Followers',
+'المشاهدات — آخر 14 يوم':'Views - last 14 days',
+'أفضل المنشورات':'Top posts',
+'(بدون نص)':'(no text)',
+'لا منشورات بعد':'No posts yet',
+'مشاهدة':'views'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
 function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
