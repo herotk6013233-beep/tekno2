@@ -287,9 +287,22 @@ async function userPage(id,mine){const u=await DB.profile(me,id),m=$('#main');co
  if(locked){$('#ps').innerHTML='<div class="card center mut">🔒 حساب خاص — تابع الحساب عشان تشوف المنشورات</div>';return}
  await feed(id,$('#ps'))}
 async function chatsPage(){const list=await DB.chatList(me);const m=$('#main');
- m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name" style="margin-bottom:4px">المحادثات</div>${list.length?list.map(c=>`<div class="row chatrow" data-p="${c.peer}" style="margin-top:10px;cursor:pointer"><div style="position:relative">${av(c.username,c.avatar)}${OL.has(c.peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(c.username)} ${c.muted?'🔕':''}</div><div class="mut">${c.mine?'أنت: ':''}${/^\[\[st:(.+)\]\]$/.test(c.last||'')?/^\[\[st:(.+)\]\]$/.exec(c.last)[1]:esc(c.last||'')}</div></div><div class="mut small">${ago(c.at)}</div></div>`).join(''):'<div class="mut center" style="padding:16px">لا محادثات بعد — ابدأ من صفحة صاحبك</div>'}</div>`;
+ m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="row"><div class="name" style="margin-bottom:4px">المحادثات</div><div class="sp"></div><button class="btn sm" id="nchat">✏️ محادثة جديدة</button></div>${list.length?list.map(c=>`<div class="row chatrow" data-p="${c.peer}" style="margin-top:10px;cursor:pointer"><div style="position:relative">${av(c.username,c.avatar)}${OL.has(c.peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(c.username)} ${c.muted?'🔕':''}</div><div class="mut">${c.mine?'أنت: ':''}${esc(c.last||'')}</div></div><div class="mut small">${ago(c.at)}</div></div>`).join(''):`<div class="center" style="padding:18px 8px"><div style="font-size:42px;line-height:1">💬</div><div class="name" style="margin-top:8px">مفيش محادثات لسه</div><div class="mut" style="margin-top:6px;max-width:260px;margin-inline:auto">دوّر على صاحبك باسمه وابعتله أول رسالة — كل محادثاتك هتظهر هنا.</div><button class="btn" id="nchat2" style="margin-top:14px">✏️ ابدأ محادثة</button></div>`}</div>`;
  $('#bk').onclick=()=>shell();
+ const open=()=>newChat();
+ const a=$('#nchat'),b2=$('#nchat2');if(a)a.onclick=open;if(b2)b2.onclick=open;
  m.querySelectorAll('.chatrow').forEach(r=>r.onclick=()=>{chatPeer=r.dataset.p;chatPage(r.dataset.p)})}
+
+async function newChat(){const wrap=document.createElement('div');wrap.className='emojiPop';wrap.style.cssText='left:50%;transform:translateX(-50%);top:8%;width:min(380px,94vw);max-height:76vh;overflow:auto;display:block;padding:12px';
+ wrap.innerHTML=`<div class="row"><div class="name">محادثة جديدة</div><div class="sp"></div><button class="btn ghost sm" id="ncc">✕</button></div><input id="ncq" placeholder="ابحث بالاسم أو @المستخدم" style="margin-top:10px"><div id="ncr" style="margin-top:10px"><div class="mut center" style="padding:10px">جاري التحميل...</div></div>`;
+ document.body.append(wrap);
+ wrap.querySelector('#ncc').onclick=ev=>{ev.stopPropagation();wrap.remove()};
+ const box=wrap.querySelector('#ncr');
+ const render=async q=>{box.innerHTML='<div class="mut center" style="padding:10px">جاري التحميل...</div>';let us=[];try{us=await DB.users(me,q)}catch(e){}
+  box.innerHTML=us.length?us.map(u=>`<div class="row" style="margin-top:8px"><div class="row sp" data-go="${u.id}" style="cursor:pointer">${av(u.username,u.avatar)}<div><div class="name">${esc(u.full_name||u.username)}</div><div class="mut">${at(u.username)}</div></div></div><button class="btn sm" data-go="${u.id}">مراسلة</button></div>`).join(''):'<div class="mut center" style="padding:12px">مفيش حد بالاسم ده</div>'};
+ await render('');
+ let t=null;wrap.querySelector('#ncq').oninput=ev=>{clearTimeout(t);const q=ev.target.value.trim();t=setTimeout(()=>render(q),300)};
+ box.onclick=ev=>{const b=ev.target.closest('[data-go]');if(!b)return;wrap.remove();chatPeer=b.dataset.go;chatPage(b.dataset.go)}}
 
 async function chatPage(peer){chatPeer=peer;const u=await DB.profile(me,peer);const ms=await DB.chat(me,peer);await DB.markRead(me,peer);const muted=await DB.muted(me,peer);const m=$('#main');
  m.innerHTML=`<div class="card" style="padding:10px 14px"><div class="row"><button class="btn ghost sm" id="bk">→</button><div style="position:relative">${av(u.username,u.avatar)}${OL.has(peer)?'<i class="dot"></i>':''}</div><div class="sp"><div class="name">${esc(u.full_name||u.username)}</div><div class="mut" id="tstate">${OL.has(peer)?'<span class="onl">● متصل الآن</span>':at(u.username)}</div></div><button class="btn ghost sm" id="msr">🔍</button><button class="btn ghost sm" id="mute">${muted?'🔕':'🔔'}</button></div>
