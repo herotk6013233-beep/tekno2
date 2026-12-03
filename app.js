@@ -41,16 +41,72 @@ async function bioDisable(){localStorage.removeItem(bioKey(me.id))}
 async function bioUnlock(){const id=localStorage.getItem(bioKey(me.id));if(!id)return true;
  return !!(await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
   allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}}))}
-function lockScreen(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"><p style="margin-top:6px;font-weight:700">${esc(me.username)}</p><button class="btn" id="bl" style="margin-top:16px;width:70%">${I.lock} افتح بالبصمة</button><button class="btn ghost sm" id="bout" style="margin-top:12px">تسجيل الخروج</button></div>`;
- $('#bl').onclick=async()=>{try{await bioUnlock();sessionStorage.setItem('t2_unlocked','1');tab='home';await shell()}catch(e){toast('البصمة ما اتقبلتش، جرّب تاني')}};
+function lockScreen(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" onerror="this.onerror=null;this.src='icon-512.png'" alt="تكنو 2"><p style="margin-top:6px;font-weight:700">${esc(me.username)}</p><button class="btn" id="bl" style="margin-top:16px;width:70%">${I.lock} افتح بالبصمة</button><button class="btn ghost sm" id="bout" style="margin-top:12px">تسجيل الخروج</button></div>`;
+ $('#bl').onclick=async()=>{const b=$('#bl');if(!b||b.dataset.busy)return;b.dataset.busy='1';const t=b.textContent;b.textContent='...';
+  let ok=false;try{ok=await bioUnlock()}catch(e){ok=false}
+  if(!ok){if(b&&document.body.contains(b)){delete b.dataset.busy;b.textContent=t}toast('البصمة ما اتقبلتش، جرّب تاني');return}
+  sessionStorage.setItem('t2_unlocked','1');tab='home';
+  try{await shell()}catch(e){location.reload()}};
  $('#bout').onclick=async()=>{await DB.logout();me=null;auth()}}
-function splash(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"><p style="margin-top:4px;font-weight:700">تواصل .. شارك .. اكتشف</p><div class="spin"></div><p class="mut small">جاري التحميل...</p></div>`}
+
+const EN={
+'تكنو 2':'Tekno 2','تواصل .. شارك .. اكتشف':'Connect .. share .. discover','جاري التحميل...':'Loading...',
+'دخول':'Log in','حساب جديد':'New account','إنشاء حساب':'Create account','الإيميل':'Email',
+'كلمة السر (6 حروف على الأقل)':'Password (6+ characters)','تذكرني':'Remember me','أو':'or',
+'الدخول بواسطة جوجل — قريباً':'Continue with Google — soon','نسيت كلمة السر؟':'Forgot password?',
+'الاسم الكامل':'Full name','اسم المستخدم':'Username','إرسال رابط الاستعادة':'Send reset link',
+'تم إرسال رابط الاستعادة على إيميلك':'Reset link sent to your email','كلمة السر قصيرة':'Password is too short',
+'بيانات غلط أو الإيميل لم يؤكد بعد':'Wrong details, or the email is not confirmed yet',
+'الرئيسية':'Home','فيديوهات':'Videos','محادثات':'Chats','إشعارات':'Notifications','حسابي':'Profile',
+'بحث':'Search','نشر':'Post','حفظ':'Save','إلغاء':'Cancel','رجوع':'Back','الكل':'All','أشخاص':'People',
+'منشورات':'Posts','متابعة':'Follow','إلغاء المتابعة':'Unfollow','تعديل':'Edit','إعدادات':'Settings',
+'معلومات الحساب':'Account info','الخصوصية والأمان':'Privacy and safety','الإشعارات':'Notifications',
+'المظهر':'Appearance','اللغة':'Language','الدعم والمساعدة':'Help and support','لوحة الأدمن':'Admin panel',
+'فتح سريع بالبصمة':'Quick unlock (fingerprint)','تسجيل الخروج':'Log out','حذف الحساب':'Delete account',
+'حذف الحساب نهائيًا':'Delete account permanently','الفتح السريع اتقفل':'Quick unlock is off',
+'اتفعّل: هتقدر تفتح بالبصمة أو الوش':'On: you can now unlock with fingerprint or face',
+'الجهاز أو المتصفح مش بيدعم البصمة':'This device or browser does not support biometrics',
+'مفيش بصمة أو وش مسجّل على الجهاز':'No fingerprint or face is set up on this device',
+'افتح بالبصمة':'Unlock with fingerprint','البصمة ما اتقبلتش، جرّب تاني':'Fingerprint not accepted, try again',
+'جاري الرفع...':'Uploading...','تم الحفظ':'Saved','تم التغيير':'Changed','تم نسخ الرابط':'Link copied',
+'قريباً':'Soon','اكتب تعليق':'Write a comment','اكتب ردك...':'Write your reply...','اكتب رسالة...':'Write a message...',
+'ابحث باسم المستخدم...':'Search by username...','اكتب باسمك منشورًا...':'Write a post...',
+'ابحث عن أشخاص أو كلمات أو #هاشتاج':'Search people, words or #hashtags','مفيش نتايج':'No results',
+'مفيش تبليغات':'No reports','مفيش ستوري منتهية':'No expired stories','العربية':'العربية',
+'كلمة سر جديدة':'New password','كلمة السر الجديدة':'New password','حصل خطأ':'Something went wrong',
+'رجع الاتصال ✅':'Back online ✅','مفيش إنترنت — التطبيق هيحدّث أول ما الاتصال يرجع':'No internet — the app will refresh when the connection returns',
+'بيتكتب...':'typing...','● متصل الآن':'● online now','آخر ظهور':'Last seen','رسالة محذوفة':'Deleted message',
+'المتابعات وطلبات الصداقة':'Followers and friend requests','التعليقات والردود':'Comments and replies',
+'كل الأصدقاء':'All friends','المنشن':'Mentions','الإعجابات':'Likes','الستوريز':'Stories'
+};
+const lang=()=>localStorage.getItem('t2_lang')||'ar';
+function tr(s){const t=s.trim();if(!t)return s;const e=EN[t];if(!e)return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];return lead+e+trail}
+function applyLang(root){
+ const en=lang()==='en';
+ document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar';
+ if(!root)return;
+ const skip=n=>{for(let p=n;p&&p!==document.body;p=p.parentElement){const c=String(p.className||'');if(/post-body|bubble|cm-body|body-txt|username|bio|desc/.test(c))return true}return false};
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+ const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ for(const n of nodes){const p=n.parentElement;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.tagName))continue;
+  if(!/[\u0600-\u06FF]/.test(n.nodeValue))continue;
+  const orig=n.nodeValue;const key=orig.trim();
+  if(en){ if(skip(p))continue; const e=EN[key]; if(e){n.nodeValue=orig.replace(key,e);n.__t2ar=key} }
+  else if(n.__t2ar){n.nodeValue=orig.replace(orig.trim(),n.__t2ar);delete n.__t2ar}
+ }
+ if(en)root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(v&&EN[v.trim()])el.setAttribute(a,EN[v.trim()])})});
+}
+const _rootEl=()=>document.getElementById('app')||document.body;
+const applyLangLater=()=>setTimeout(()=>applyLang(_rootEl()),0);
+new MutationObserver(ms=>{if(lang()!=='en')return;for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)applyLang(n);else if(n.nodeType===3&&n.parentElement)applyLang(n.parentElement)})}}).observe(document.documentElement,{childList:true,subtree:true});
+function setLang(l){localStorage.setItem('t2_lang',l);applyLang(_rootEl());toast(l==='en'?'English':'العربية');if(typeof shell==='function')shell()}
+function splash(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" onerror="this.onerror=null;this.src='icon-512.png'" alt="تكنو 2"><p style="margin-top:4px;font-weight:700">تواصل .. شارك .. اكتشف</p><div class="spin"></div><p class="mut small">جاري التحميل...</p></div>`}
 function offbar(on){let b=document.getElementById('offbar');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='offbar';b.className='offbar';b.textContent='مفيش إنترنت — التطبيق هيحدّث أول ما الاتصال يرجع';document.body.appendChild(b)}
 addEventListener('offline',()=>offbar(true));
 addEventListener('online',()=>{offbar(false);toast('رجع الاتصال ✅')});
 addEventListener('unhandledrejection',e=>{const m=e&&e.reason&&e.reason.message;if(m&&!/AbortError|Failed to fetch/i.test(m))toast(m)});
 async function boot(){if(!navigator.onLine)offbar(true);if(new URLSearchParams(location.search).get('theme')=='light'||localStorage.getItem('t2_theme')=='light')document.documentElement.dataset.theme='light';
- splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
+ splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h=='pages')pagesPage();else if(h.startsWith('page='))pageView(+h.slice(5));else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
 function head(t,back){return`<header>${back?'<button class="btn ghost sm" id="bk">→</button>':''}<div class="logo">${t||'تكنو 2'}</div><div class="mut">${me?'@'+esc(me.username):''}</div></header>`}
 function auth(mode='login',err=''){A.innerHTML=`<div class="hero"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"></div>
 <div class="card"><div class="tabs"><button class="btn ${mode=='login'?'':'ghost'} sm" id="m1">${I.login}دخول</button><button class="btn ${mode=='signup'?'':'ghost'} sm" id="m2">${I.plus}حساب جديد</button></div>
@@ -94,7 +150,7 @@ let meP=null,pq='';
  <div class="card side"><div class="name" style="display:flex;gap:6px;align-items:center">المنشورات المميزة ${I.star}</div><div class="mut center" style="padding:16px 0">لا توجد منشورات بعد.</div></div></aside>
 <main id="main"></main>
 <aside class="lft wide"><div class="card side center"><img class="logo-img" src="logo-header.webp" alt="تكنو 2" style="width:100%"><p class="mut" style="margin-top:2px">شارك لحظاتك مع أصحابك</p><div class="row" style="margin-top:10px;justify-content:center"><button class="btn sm" id="q1">${I.add}نشر</button><button class="btn ghost sm" id="q2">حسابي</button></div><p class="small" style="margin-top:10px"><a href="#" id="q3">الشروط</a> · <a href="#" id="q4">الخصوصية</a></p></div></aside></div>
-<nav>${[['home',I.home,'الرئيسية'],['videos',I.vid,'فيديوهات'],['add',I.add,'نشر'],['chats',I.chat,'محادثات'],['notif',I.bell,'إشعارات'],['me',I.user,'حسابي']].map(([k,i,l])=>`<button data-t="${k}" class="${tab==k?'on':''}"><span>${i}</span>${l}${k=='notif'&&ns?`<b class="badge">${ns}</b>`:''}${k=='chats'&&UN?`<b class="badge">${UN}</b>`:''}</button>`).join('')}</nav>`;
+<nav>${[['home',I.home,'الرئيسية'],['videos',I.vid,'فيديوهات'],['add',I.add,'نشر'],['chats',I.chat,'محادثات'],['notif',I.bell,'إشعارات'],['pages','📄','صفحات'],['me',I.user,'حسابي']].map(([k,i,l])=>`<button data-t="${k}" class="${tab==k?'on':''}"><span>${i}</span>${l}${k=='notif'&&ns?`<b class="badge">${ns}</b>`:''}${k=='chats'&&UN?`<b class="badge">${UN}</b>`:''}</button>`).join('')}</nav>`;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;uview=null;shell()});
  const go=t=>{tab=t;uview=null;shell()};
  $('#wb').onclick=()=>go('notif');$('#wa').onclick=()=>go('me');$('#hb').onclick=()=>document.body.classList.toggle('hideL');if($('#ws'))$('#ws').onclick=()=>go('people');
@@ -102,7 +158,7 @@ let meP=null,pq='';
  $('#se').onclick=()=>go('me');$('#st').onclick=()=>legal('terms');$('#sp2').onclick=()=>legal('privacy');
  $('#so').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
  $('#q1').onclick=()=>go('add');$('#q2').onclick=()=>go('me');$('#q3').onclick=e=>{e.preventDefault();legal('terms')};$('#q4').onclick=e=>{e.preventDefault();legal('privacy')};
- if(uview)await userPage(uview);else await({home:()=>feed(),people:people,videos:videosPage,chats:chatsPage,add:compose,notif:notifs,me:()=>userPage(me.id,1),settings:settingsPage,privacy:privacyPage})[tab]();if(location.hash=='#nset'){location.hash='';await notifPage()}if(keep)scrollTo(0,y)}
+ if(uview)await userPage(uview);else await({home:()=>feed(),people:people,videos:videosPage,chats:chatsPage,add:compose,notif:notifs,pages:pagesPage,me:()=>userPage(me.id,1),settings:settingsPage,privacy:privacyPage})[tab]();if(location.hash=='#nset'){location.hash='';await notifPage()}if(keep)scrollTo(0,y)}
 function cmHTML(p){const top=p.comments.filter(c=>!c.parent);const one=(c,r)=>`<div class="cm ${r?'rep':''}"><b>${esc(c.u)}</b> ${esc(c.t)} <span class="mut">${c.uid===me.id?'<a href="#" data-a="dc" data-c="'+c.id+'">حذف</a>':''} ${r?'':'<a href="#" data-a="rp" data-c="'+c.id+'">رد</a>'}</span></div>`;
  return top.map(c=>one(c)+p.comments.filter(r=>r.parent===c.id).map(r=>one(r,1)).join('')).join('')}
 function postHTML(p){const lk=p.likes.includes(me.id);return`<div class="card" data-id="${p.id}"><div class="row" data-a="user" data-u="${p.user_id}" style="cursor:pointer">${av(p.username,p.avatar)}<div class="sp"><div class="name">${esc(p.username)}</div><div class="mut">${ago(p.at)}${p.edited?' · معدّل':''}</div></div></div>
@@ -283,7 +339,7 @@ function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 
   else if(k=='not')notifPage();
   else if(k=='look'){const on=document.documentElement.dataset.theme=='light';document.documentElement.dataset.theme=on?'':'light';localStorage.setItem('t2_theme',on?'':'light');toast(on?'الوضع الليلي اتقفل':'الوضع النهاري اتفعل')}
   else if(k=='bio'){if(bioOn(me.id)){await bioDisable();toast('الفتح السريع اتقفل')}else{await bioEnable();toast('اتفعّل: هتقدر تفتح بالبصمة أو الوش')}}
-  else if(k=='lang')toast('العربية');
+  else if(k=='lang')setLang(lang()==='en'?'ar':'en');
   else toast('قريباً')}))}
 async function privacyPage(){const m=$('#main');const bl=await DB.blockedList(me);
  m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card"><div class="name center" style="margin-bottom:6px">الخصوصية والأمان</div>
@@ -305,4 +361,47 @@ function editPage(u){let av2=null,cv=null;$('#main').innerHTML=`<div class="card
  $('#pf').onchange=guard(async e=>{av2=await DB.upload(me,e.target.files[0]);toast('تم اختيار الصورة')});$('#cf').onchange=guard(async e=>{cv=await DB.upload(me,e.target.files[0]);toast('تم اختيار الغلاف')});
  $('#cn').onclick=()=>shell();$('#sv').onclick=guard(async()=>{const n=$('#un').value.trim();if(!/^[\w\u0600-\u06FF]{3,20}$/.test(n))throw Error('اسم المستخدم 3-20 حرف بدون مسافات');await DB.saveProfile(me,{username:n,full_name:$('#fn2').value.trim(),bio:$('#bio').value,allow_comments:$('#ac').checked,avatar:av2,cover:cv});me=await DB.me();meP=null;toast('تم الحفظ');shell()})}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ===== Pages (feature B) =====
+let pagesQ='';
+async function pagesPage(q){
+ if(q!==undefined)pagesQ=q;
+ const m=$('#main');
+ m.innerHTML=`<div class="card"><div class="name">الصفحات</div><p class="mut small">صفحات عامة للمشاريع والمتاجر والمجتمعات — أي حد يقدر يتابعها.</p><div class="row" style="margin-top:8px"><input id="pq2" placeholder="ابحث باسم الصفحة" style="flex:1" value="${esc(pagesQ)}"><button class="btn sm" id="ps">بحث</button></div></div>
+ <div class="card"><div class="name">اعمل صفحة جديدة</div><input id="pn" maxlength="60" placeholder="اسم الصفحة (3 حروف على الأقل)"><input id="pc" maxlength="30" placeholder="التصنيف: متجر، مطعم، مجتمع..."><textarea id="pb" maxlength="200" placeholder="نبذة قصيرة عن الصفحة"></textarea><button class="btn" id="pcr" style="width:100%;margin-top:8px">إنشاء الصفحة</button><p id="per" style="color:var(--red);margin-top:6px"></p></div>
+ <div id="plist"><div class="card center mut">جاري التحميل...</div></div>`;
+ $('#ps').onclick=()=>pagesPage($('#pq2').value.trim());
+ $('#pq2').onkeydown=e=>{if(e.key=='Enter')$('#ps').click()};
+ $('#pcr').onclick=async()=>{const b=$('#pcr');b.disabled=true;$('#per').textContent='';
+  try{const p=await DB.createPage(me,$('#pn').value,$('#pc').value,$('#pb').value);toast('تم إنشاء الصفحة');location.hash='page='+p.id;pageView(p.id)}
+  catch(e){$('#per').textContent=e.message||'تعذر إنشاء الصفحة';b.disabled=false}};
+ try{const ps=await DB.pages(me,pagesQ);const box=$('#plist');
+  box.innerHTML=ps.length?ps.map(p=>`<div class="card" data-p="${p.id}" style="cursor:pointer"><div class="row">${p.avatar?`<img class="av" src="${esc(p.avatar)}" style="object-fit:cover">`:av(p.name,'')}<div class="sp"><div class="name">${esc(p.name)}</div><div class="mut small">${esc(p.category||'صفحة')}${p.following?' · بتتابعها':''}</div></div><button class="btn sm" data-pf="${p.id}">${p.following?'إلغاء المتابعة':'متابعة'}</button></div>${p.bio?`<div class="post-txt">${esc(p.bio)}</div>`:''}</div>`).join(''):'<div class="card center mut">مفيش صفحات لسه — اعمل أول صفحة</div>';
+  box.querySelectorAll('[data-p]').forEach(el2=>el2.onclick=e=>{if(e.target.dataset.pf)return;location.hash='page='+el2.dataset.p;pageView(+el2.dataset.p)});
+  box.querySelectorAll('[data-pf]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const p=ps.find(x=>x.id===+bt.dataset.pf);bt.disabled=true;await DB.pageFollow(me,p);pagesPage(pagesQ)});
+ }catch(e){$('#plist').innerHTML='<div class="card center mut">تعذر تحميل الصفحات</div>'}
+}
+async function pageView(id){
+ const m=$('#main');m.innerHTML='<div class="card center mut">جاري التحميل...</div>';
+ let p;try{p=await DB.page(me,id)}catch(e){m.innerHTML='<div class="card center mut">الصفحة مش موجودة</div>';return}
+ m.innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div class="mcover"${p.cover?` style="background-image:url('${esc(p.cover)}')"`:''}></div>
+ <div style="padding:12px 14px"><div class="row">${p.avatar?`<img class="av big" src="${esc(p.avatar)}" style="object-fit:cover">`:av(p.name,'')}<div class="sp"><div class="name" style="font-size:18px">${esc(p.name)}</div><div class="mut small">${esc(p.category||'صفحة')} · بيديرها ${esc(p.owner_name||'')}</div></div>
+ ${p.isOwner?`<button class="btn ghost sm" id="pdel">حذف</button>`:`<button class="btn sm" id="pf">${p.following?'إلغاء المتابعة':'متابعة'}</button>`}</div>
+ <div class="stats" style="margin-top:10px"><div><b>${p.followers||0}</b>متابع</div><div><b>${p.posts||0}</b>منشور</div></div>
+ ${p.bio?`<div class="post-txt" style="margin-top:8px">${esc(p.bio)}</div>`:''}
+ <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button></div></div></div>
+ ${p.isOwner?`<div class="card"><textarea id="ptx" maxlength="2000" placeholder="اكتب منشور للصفحة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="ppub">نشر</button></div><p id="pper" style="color:var(--red)"></p></div>`:''}
+ <div id="pposts"><div class="card center mut">جاري التحميل...</div></div>`;
+ $('#pback').onclick=()=>{location.hash='pages';pagesPage()};
+ if($('#pf'))$('#pf').onclick=async()=>{const b=$('#pf');b.disabled=true;await DB.pageFollow(me,p);pageView(id)};
+ if($('#pdel'))$('#pdel').onclick=async()=>{if(!confirm('حذف الصفحة وكل منشوراتها؟'))return;await DB.delPage(id);toast('تم حذف الصفحة');location.hash='pages';pagesPage()};
+ $('#pshare').onclick=async()=>{const url=location.origin+location.pathname+'#page='+id;
+  try{if(navigator.share){await navigator.share({title:p.name,url:url})}else{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط')}}catch(e){}};
+ if($('#ppub'))$('#ppub').onclick=async()=>{const b=$('#ppub');b.disabled=true;$('#pper').textContent='';
+  try{await DB.addPagePost(me,id,$('#ptx').value);pageView(id)}
+  catch(e){$('#pper').textContent=e.message||'تعذر النشر';b.disabled=false}};
+ try{const ps=await DB.pagePosts(id);const box=$('#pposts');
+  box.innerHTML=ps.length?ps.map(x=>`<div class="card"><div class="row">${av(x.username,x.avatar)}<div class="sp"><div class="name">${esc(p.name)}</div><div class="mut small">${ago(x.at)}</div></div>${p.isOwner?`<button class="btn ghost sm" data-dpp="${x.id}">حذف</button>`:''}</div>${x.body?`<div class="post-txt">${mtxt(x.body)}</div>`:''}${x.image?`<img class="post-img" src="${esc(x.image)}">`:''}</div>`).join(''):'<div class="card center mut">مفيش منشورات على الصفحة لسه</div>';
+  box.querySelectorAll('[data-dpp]').forEach(bt=>bt.onclick=async()=>{bt.disabled=true;await DB.delPagePost(+bt.dataset.dpp);pageView(id)});
+ }catch(e){$('#pposts').innerHTML='<div class="card center mut">تعذر تحميل المنشورات</div>'}
+}
 boot();
