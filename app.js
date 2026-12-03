@@ -25,13 +25,32 @@ const toast=m=>{const d=document.createElement('div');d.className='toast';d.text
 const guard=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message||'حصل خطأ')}};
 const mtxt=s=>esc(s).replace(/@([\w\u0600-\u06FF]{3,20})/g,'<a href="#" class="mn">\u2066@$1\u2069</a>').replace(/#([\w\u0600-\u06FF_]{2,30})/g,'<a href="#" class="ht">\u2066#$1\u2069</a>');
 const at=n=>'\u2066@'+esc(n)+'\u2069';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const bioKey=id=>'t2_bio_'+id;
+const bioOn=id=>!!localStorage.getItem(bioKey(id));
+const bioSupported=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+async function bioEnable(){if(!bioSupported())throw Error('الجهاز أو المتصفح مش بيدعم البصمة');
+ if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false)))throw Error('مفيش بصمة أو وش مسجّل على الجهاز');
+ const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'تكنو 2'},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:me.username,displayName:me.username},
+  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+  authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
+ localStorage.setItem(bioKey(me.id),b64u(c.rawId))}
+async function bioDisable(){localStorage.removeItem(bioKey(me.id))}
+async function bioUnlock(){const id=localStorage.getItem(bioKey(me.id));if(!id)return true;
+ return !!(await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}}))}
+function lockScreen(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"><p style="margin-top:6px;font-weight:700">${esc(me.username)}</p><button class="btn" id="bl" style="margin-top:16px;width:70%">${I.lock} افتح بالبصمة</button><button class="btn ghost sm" id="bout" style="margin-top:12px">تسجيل الخروج</button></div>`;
+ $('#bl').onclick=async()=>{try{await bioUnlock();sessionStorage.setItem('t2_unlocked','1');tab='home';await shell()}catch(e){toast('البصمة ما اتقبلتش، جرّب تاني')}};
+ $('#bout').onclick=async()=>{await DB.logout();me=null;auth()}}
 function splash(){A.innerHTML=`<div class="splash"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"><p style="margin-top:4px;font-weight:700">تواصل .. شارك .. اكتشف</p><div class="spin"></div><p class="mut small">جاري التحميل...</p></div>`}
 function offbar(on){let b=document.getElementById('offbar');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='offbar';b.className='offbar';b.textContent='مفيش إنترنت — التطبيق هيحدّث أول ما الاتصال يرجع';document.body.appendChild(b)}
 addEventListener('offline',()=>offbar(true));
 addEventListener('online',()=>{offbar(false);toast('رجع الاتصال ✅')});
 addEventListener('unhandledrejection',e=>{const m=e&&e.reason&&e.reason.message;if(m&&!/AbortError|Failed to fetch/i.test(m))toast(m)});
 async function boot(){if(!navigator.onLine)offbar(true);if(new URLSearchParams(location.search).get('theme')=='light'||localStorage.getItem('t2_theme')=='light')document.documentElement.dataset.theme='light';
- splash();me=await DB.me();if(me){DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
+ splash();me=await DB.me();if(me){if(bioOn(me.id)&&sessionStorage.getItem('t2_unlocked')!=='1'){lockScreen();return}DB.online(me,s=>{OL=s});DB.touch(me);setInterval(()=>DB.touch(me),6e4);await shell();const h=location.hash.slice(1);if(h=='friends')friendsPage();else if(h=='requests')friendsPage('req');else if(h=='settings')settingsPage();else if(h=='privacy')privacyPage();else if(h=='me'){uview=null;userPage(me.id,1)}else if(h=='chats')chatsPage();else if(h.startsWith('chat='))chatPage(h.slice(5));else if(h.startsWith('story='))storyViewer(h.slice(6))}else auth();DB.onRecovery(()=>newpw());DB.onChange(()=>{if(me&&!busy){if(chatPeer&&$('#msgs'))chatPage(chatPeer);else if(['home','notif'].includes(tab)&&!uview)shell(true)}})}
 function head(t,back){return`<header>${back?'<button class="btn ghost sm" id="bk">→</button>':''}<div class="logo">${t||'تكنو 2'}</div><div class="mut">${me?'@'+esc(me.username):''}</div></header>`}
 function auth(mode='login',err=''){A.innerHTML=`<div class="hero"><img class="logo-img" src="logo-header.webp" alt="تكنو 2"></div>
 <div class="card"><div class="tabs"><button class="btn ${mode=='login'?'':'ghost'} sm" id="m1">${I.login}دخول</button><button class="btn ${mode=='signup'?'':'ghost'} sm" id="m2">${I.plus}حساب جديد</button></div>
@@ -46,9 +65,9 @@ ${mode=='login'?'<p class="center" style="margin-top:14px"><a href="#" id="fg">�
  $('#go').onclick=async()=>{try{const e=$('#e').value.trim();
   if(mode=='reset'){await DB.reset(e);return auth('login','تم إرسال رابط الاستعادة على إيميلك')}
   const p=$('#p').value;if(p.length<6)throw Error('كلمة السر قصيرة');
-  if(mode=='signup'){const u=$('#u').value.trim();if(!/^[\w\u0600-\u06FF]{3,20}$/.test(u))throw Error('اسم المستخدم 3-20 حرف بدون مسافات');await DB.signup(u,e,p,$('#fn').value.trim())}else await DB.login(e,p);
+  if(mode=='signup'){const u=$('#u').value.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\s]/g,'').toLowerCase();if(!/^[a-z0-9_\u0600-\u06FF]{3,20}$/.test(u))throw Error('اسم المستخدم: من 3 لـ 20 حرف إنجليزي أو عربي أو أرقام، من غير مسافات أو رموز');$('#u').value=u;await DB.signup(u,e,p,$('#fn').value.trim())}else await DB.login(e,p);
   if(mode=='login'&&$('#rm')&&!$('#rm').checked)addEventListener('pagehide',()=>DB.logout(),{once:true});
-  me=await DB.me();if(!me){if(mode=='signup')return auth('login','تم التسجيل. افتح إيميلك واضغط رابط التأكيد ثم ادخل');throw Error('بيانات غلط أو الإيميل لم يؤكد بعد')}tab='home';shell()}catch(x){auth(mode,x.message)}}}
+  me=await DB.me();if(me)sessionStorage.setItem('t2_unlocked','1');if(!me){if(mode=='signup')return auth('login','تم التسجيل. افتح إيميلك واضغط رابط التأكيد ثم ادخل');throw Error('بيانات غلط أو الإيميل لم يؤكد بعد')}tab='home';shell()}catch(x){auth(mode,x.message)}}}
 function newpw(){A.innerHTML=`${head('كلمة سر جديدة')}<div class="card"><input id="p" type="password" placeholder="كلمة السر الجديدة" dir="ltr"><button class="btn" id="go" style="width:100%;margin-top:10px">حفظ</button></div>`;
  $('#go').onclick=guard(async()=>{const p=$('#p').value;if(p.length<6)throw Error('كلمة السر قصيرة');await DB.setPw(p);toast('تم التغيير');boot()})}
 const LEGAL={privacy:['سياسة الخصوصية',`نجمع: الإيميل، اسم المستخدم، الصورة، نبذتك، منشوراتك وتعليقاتك وصورك، لتشغيل التطبيق فقط.
@@ -253,7 +272,7 @@ async function notifPage(){const m=$('#main');const pr=await DB.notifPrefs(me);
  $('#bk').onclick=()=>settingsPage();
  $('#sv3').onclick=guard(async()=>{const d={};m.querySelectorAll('[data-k]').forEach(c=>d[c.dataset.k]=c.checked);await DB.saveNotifPrefs(me,d);toast('تم الحفظ')})}
 function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 12px 0"><button class="btn ghost sm" id="bk">→ رجوع</button></div><div class="card" style="padding:6px 14px">
- ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
+ ${[['معلومات الحساب','edit'],['الخصوصية والأمان','priv'],['الإشعارات','not'],['المظهر','look'],['اللغة','lang'],['فتح سريع بالبصمة','bio'],['الدعم والمساعدة','help']].concat(me.is_admin?[['لوحة الأدمن','adm']]:[]).map(([l,k])=>`<div class="srow" data-k="${k}"><span>${l}</span><span class="mut">‹</span></div>`).join('')}</div>
  <div class="card center"><button class="btn ghost" id="lo2">تسجيل الخروج</button></div><div class="card"><div class="name" style="color:var(--red)">حذف الحساب</div><p class="small">ده بيمسح حسابك ومنشوراتك ورسائلك وصورك نهائيًا. مفيش رجوع.</p><button class="btn ghost" id="delacc" style="width:100%;color:var(--red);border-color:var(--red)">حذف الحساب نهائيًا</button></div>`;
  $('#bk').onclick=()=>shell();$('#lo2').onclick=async()=>{await DB.logout();me=null;meP=null;auth()};
  $('#delacc').onclick=guard(async()=>{const w=prompt('اكتب كلمة: حذف');if(w!=='حذف')return;toast('جاري حذف الحساب...');await DB.deleteAccount(me);me=null;meP=null;toast('اتحذف الحساب');auth()});
@@ -263,6 +282,7 @@ function settingsPage(){const m=$('#main');m.innerHTML=`<div style="margin:12px 
   else if(k=='adm')adminPage();
   else if(k=='not')notifPage();
   else if(k=='look'){const on=document.documentElement.dataset.theme=='light';document.documentElement.dataset.theme=on?'':'light';localStorage.setItem('t2_theme',on?'':'light');toast(on?'الوضع الليلي اتقفل':'الوضع النهاري اتفعل')}
+  else if(k=='bio'){if(bioOn(me.id)){await bioDisable();toast('الفتح السريع اتقفل')}else{await bioEnable();toast('اتفعّل: هتقدر تفتح بالبصمة أو الوش')}}
   else if(k=='lang')toast('العربية');
   else toast('قريباً')}))}
 async function privacyPage(){const m=$('#main');const bl=await DB.blockedList(me);
