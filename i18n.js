@@ -170,7 +170,17 @@ const EN={
 'لوحة الصفحة':'Page dashboard',
 'زيارات الصفحة — آخر 14 يوم':'Page visits - last 14 days',
 'آخر المنشورات':'Recent posts',
-'المشاهدات = عدد الحسابات اللي فتحت الصفحة.':'Views = number of accounts that opened the page.'
+'المشاهدات = عدد الحسابات اللي فتحت الصفحة.':'Views = number of accounts that opened the page.',
+'دعوة أصدقاء':'Invite friends',
+'الكود':'Code',
+'نسخ اللينك':'Copy link',
+'دعوات نشطة':'Active invites',
+'حسابات دخلت بلينك':'Accounts joined with your link',
+'منشوراتك':'Your posts',
+'عمر الحساب':'Account age',
+'حسابك موثّق ✔':'Your account is verified ✔',
+'مبروك! حسابك اتوثّق ✔':'Congrats! Your account is verified ✔',
+'انسخ اللينك يدويًا':'Copy the link manually'
 };
 var lang=function(){return localStorage.getItem('t2_lang')||'ar'};
 function skip(n){for(var p=n;p&&p!==document.body;p=p.parentElement){if(/bubble|post-body|cm-body|body-txt|user-txt|post-txt|reelCap|stCap|msg-txt|post-txt/.test(String(p.className||'')))return true}return false}
