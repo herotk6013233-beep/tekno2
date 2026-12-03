@@ -417,6 +417,15 @@ async function pagesPage(q){
   box.querySelectorAll('[data-pf]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const p=ps.find(x=>x.id===+bt.dataset.pf);bt.disabled=true;await DB.pageFollow(me,p);pagesPage(pagesQ)});
  }catch(e){$('#plist').innerHTML='<div class="card center mut">تعذر تحميل الصفحات</div>'}
 }
+async function pageDash(pageId){const s=await DB.pageStats(me,pageId);const mx=Math.max(1,...s.days.map(d=>d.v));const m=$('#main');
+ m.innerHTML=`<div class="card"><div class="row"><button class="btn ghost sm" id="pdbk">→ رجوع</button><div class="sp name">لوحة الصفحة</div></div>
+ <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${[['المشاهدات',s.views],['المتابعون',s.followers],['المنشورات',s.posts]].map(([k,v])=>`<div class="card center" style="flex:1;min-width:88px;padding:10px"><div class="name" style="font-size:18px">${v}</div><div class="mut small">${k}</div></div>`).join('')}</div>
+ <div class="name" style="margin-top:16px">زيارات الصفحة — آخر 14 يوم</div>
+ <div class="row" style="align-items:flex-end;gap:3px;height:84px;margin-top:8px">${s.days.map(d=>`<div title="${d.d}: ${d.v}" style="flex:1;background:var(--cy,#2f8fff);height:${Math.max(3,Math.round(d.v/mx*80))}px;border-radius:4px;min-width:6px"></div>`).join('')}</div>
+ <div class="name" style="margin-top:16px">آخر المنشورات</div>
+ ${s.recent.length?s.recent.map(t=>`<div class="row" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)"><div class="sp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.body||'(بدون نص)')}</div></div>`).join(''):'<div class="mut small" style="margin-top:6px">لا منشورات بعد</div>'}
+ <p class="small mut" style="margin-top:12px">المشاهدات = عدد الحسابات اللي فتحت الصفحة.</p></div>`;
+ const b=$('#pdbk');if(b)b.onclick=()=>{location.hash='page='+pageId;pageView(pageId)}}
 async function pageView(id){
  const m=$('#main');m.innerHTML='<div class="card center mut">جاري التحميل...</div>';
  let p;try{p=await DB.page(me,id)}catch(e){m.innerHTML='<div class="card center mut">الصفحة مش موجودة</div>';return}
@@ -425,10 +434,12 @@ async function pageView(id){
  ${p.isOwner?`<button class="btn ghost sm" id="pdel">حذف</button>`:`<button class="btn sm" id="pf">${p.following?'إلغاء المتابعة':'متابعة'}</button>`}</div>
  <div class="stats" style="margin-top:10px"><div><b>${p.followers||0}</b>متابع</div><div><b>${p.posts||0}</b>منشور</div></div>
  ${p.bio?`<div class="post-txt" style="margin-top:8px">${esc(p.bio)}</div>`:''}
- <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<button class="btn ghost sm" id="pavb">📷 الصورة</button><button class="btn ghost sm" id="pcvb">🖼️ الغلاف</button>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" id="pshare">↗ مشاركة الصفحة</button><button class="btn ghost sm" id="pback">→ كل الصفحات</button>${p.isOwner?`<button class="btn ghost sm" id="pdb">📊 لوحة الصفحة</button><button class="btn ghost sm" id="pavb">📷 الصورة</button><button class="btn ghost sm" id="pcvb">🖼️ الغلاف</button>`:''}</div><p id="puper" class="mut small" style="color:var(--red)"></p></div></div>
  ${p.isOwner?`<div class="card"><textarea id="ptx" maxlength="2000" placeholder="اكتب منشور للصفحة..."></textarea><div class="row" style="margin-top:8px"><div class="sp"></div><button class="btn" id="ppub">نشر</button></div><p id="pper" style="color:var(--red)"></p></div>`:''}
  <div id="pposts"><div class="card center mut">جاري التحميل...</div></div>`;
  $('#pback').onclick=()=>{location.hash='pages';pagesPage()};
+ if($('#pdb'))$('#pdb').onclick=()=>pageDash(id);
+ try{if(!p.isOwner)DB.pageView(me,id).catch(()=>{})}catch(e){}
  if($('#pf'))$('#pf').onclick=async()=>{const b=$('#pf');b.disabled=true;await DB.pageFollow(me,p);pageView(id)};
  if($('#pdel'))$('#pdel').onclick=async()=>{if(!confirm('حذف الصفحة وكل منشوراتها؟'))return;await DB.delPage(id);toast('تم حذف الصفحة');location.hash='pages';pagesPage()};
  if($('#pavb'))$('#pavb').onclick=async()=>{const f=await pickImage();if(!f)return;($('#puper')||{}).textContent='جاري رفع الصورة...';try{const u=await DB.upload(me,f);await DB.updatePage(id,{avatar_url:u});toast('تم تحديث صورة الصفحة');pageView(id)}catch(er){($('#puper')||{}).textContent=er.message||'تعذر رفع الصورة'}};
