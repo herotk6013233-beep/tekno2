@@ -112,13 +112,15 @@ function auth(mode='login',err=''){A.innerHTML=`<div class="hero"><img class="lo
 <div class="card"><div class="tabs"><button class="btn ${mode=='login'?'':'ghost'} sm" id="m1">${I.login}دخول</button><button class="btn ${mode=='signup'?'':'ghost'} sm" id="m2">${I.plus}حساب جديد</button></div>
 ${mode=='signup'?`<div class="field">${I.user}<input id="fn" placeholder="الاسم الكامل" maxlength="60"></div><div class="field">${I.user}<input id="u" placeholder="اسم المستخدم" maxlength="20"></div>`:''}<div class="field">${I.user}<input id="e" type="email" placeholder="الإيميل" dir="ltr"></div>${mode=='reset'?'':`<div class="field">${I.lock}<input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)" dir="ltr"></div>`}
 ${mode=='login'?`<label class="row small" style="margin-top:10px;gap:6px;justify-content:flex-start;cursor:pointer"><input type="checkbox" id="rm" checked style="width:18px;margin:0">تذكرني</label>`:''}
-<p style="color:var(--red);margin-top:8px">${esc(err)}</p><button class="btn" id="go" style="width:100%;margin-top:12px">${mode=='login'?I.login+'دخول':mode=='signup'?I.plus+'إنشاء حساب':'إرسال رابط الاستعادة'}</button>
+<div id="ts" style="margin-top:10px;display:flex;justify-content:center"></div><p style="color:var(--red);margin-top:8px">${esc(err)}</p><button class="btn" id="go" style="width:100%;margin-top:12px">${mode=='login'?I.login+'دخول':mode=='signup'?I.plus+'إنشاء حساب':'إرسال رابط الاستعادة'}</button>
 ${mode!='reset'?`<div class="or"><span>أو</span></div><button class="btn ggl" id="gg" disabled>${I.g}<span>الدخول بواسطة جوجل — قريباً</span></button>`:''}
 ${mode=='login'?'<p class="center" style="margin-top:14px"><a href="#" id="fg">نسيت كلمة السر؟</a></p>':''}
 <p class="small legal" style="margin-top:14px">${I.shield}<span>بالتسجيل أنت توافق على <a href="#" id="tm">الشروط</a> و<a href="#" id="pv">الخصوصية</a>. عمرك 13 سنة أو أكتر.</span></p></div>`;
  $('#m1').onclick=()=>auth('login');$('#m2').onclick=()=>auth('signup');$('#pv').onclick=e=>{e.preventDefault();legal('privacy')};$('#tm').onclick=e=>{e.preventDefault();legal('terms')};
+ window.__ts='';if(window.TEKNO_CONFIG&&TEKNO_CONFIG.TURNSTILE_SITEKEY){let n=0;const rt=()=>{if(window.turnstile&&$('#ts')){try{turnstile.render('#ts',{sitekey:TEKNO_CONFIG.TURNSTILE_SITEKEY,theme:'dark',callback:t=>{window.__ts=t},'expired-callback':()=>{window.__ts=''},'error-callback':()=>{window.__ts=''}})}catch(x){}}else if(n++<50)setTimeout(rt,200)};rt()}
  if($('#fg'))$('#fg').onclick=e=>{e.preventDefault();auth('reset')};
  $('#go').onclick=async()=>{try{const e=$('#e').value.trim();
+  if(window.TEKNO_CONFIG&&TEKNO_CONFIG.TURNSTILE_SITEKEY&&!window.__ts)throw Error('استنى ثواني لحد ما التحقق يخلص وجرب تاني');
   if(mode=='reset'){await DB.reset(e);return auth('login','تم إرسال رابط الاستعادة على إيميلك')}
   const p=$('#p').value;if(p.length<6)throw Error('كلمة السر قصيرة');
   if(mode=='signup'){const u=$('#u').value.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\s]/g,'').toLowerCase();if(!/^[a-z0-9_\u0600-\u06FF]{3,20}$/.test(u))throw Error('اسم المستخدم: من 3 لـ 20 حرف إنجليزي أو عربي أو أرقام، من غير مسافات أو رموز');$('#u').value=u;await DB.signup(u,e,p,$('#fn').value.trim())}else await DB.login(e,p);

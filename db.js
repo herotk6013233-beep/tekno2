@@ -8,12 +8,12 @@ const blobURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.resul
 const DB=LIVE?{
  mode:'live',
  async me(){const{data:{user}}=await sb.auth.getUser();if(!user)return null;const{data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();return data&&{...data,avatar:data.avatar_url,cover:data.cover_url}},
- async signup(u,e,p,fn){const{error}=await sb.auth.signUp({email:e,password:p,options:{data:{username:u,full_name:fn||''},emailRedirectTo:location.origin+location.pathname}});if(error)throw Error(/already/i.test(error.message)?'الإيميل مستخدم':/database/i.test(error.message)?'اسم المستخدم مستخدم':error.message)},
- async login(e,p){const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error},
+ async signup(u,e,p,fn){const{error}=await sb.auth.signUp({email:e,password:p,options:{data:{username:u,full_name:fn||''},emailRedirectTo:location.origin+location.pathname,captchaToken:window.__ts||undefined}});if(error)throw Error(/already/i.test(error.message)?'الإيميل مستخدم':/database/i.test(error.message)?'اسم المستخدم مستخدم':error.message)},
+ async login(e,p){const{error}=await sb.auth.signInWithPassword({email:e,password:p,options:{captchaToken:window.__ts||undefined}});if(error)throw error},
  async logout(){await sb.auth.signOut()},
  async setPw(p){const{error}=await sb.auth.updateUser({password:p});if(error)throw error},
  onRecovery(fn){sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY')fn()})},
- async reset(e){const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)throw error},
+ async reset(e){const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname,captchaToken:window.__ts||undefined});if(error)throw error},
  async upload(me,f){const b=await shrink(f,900);const{data:mu}=await sb.from('media_usage').select('bytes').eq('user_id',me.id);const used=(mu||[]).reduce((s,x)=>s+x.bytes,0);if(used+b.size>52428800)throw Error('مساحة الصور خلصت (50 ميجا لكل حساب) — احذف منشورات قديمة بصور');const n=me.id+'/'+Date.now()+'.jpg';const{error}=await sb.storage.from('media').upload(n,b,{contentType:'image/jpeg'});if(error)throw error;await sb.from('media_usage').insert({user_id:me.id,path:n,bytes:b.size});return sb.storage.from('media').getPublicUrl(n).data.publicUrl},
  async feed(me,uid){const{data:bl}=await sb.from('blocks').select('blocked').eq('blocker',me.id);const b=(bl||[]).map(x=>x.blocked);
   const{data:fw}=await sb.from('follows').select('followee').eq('follower',me.id);const fes=(fw||[]).map(x=>x.followee);
